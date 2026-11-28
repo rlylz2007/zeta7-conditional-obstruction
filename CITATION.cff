@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this material, please cite the preprint and the repository."
+type: article
+title: "A conditional obstruction to the Hankel–Gram approach to ζ(7)"
+authors:
+  - family-names: Liu
+    given-names: Zhenqi
+    affiliation: "Beijing University of Chemical Technology"
+    email: "liuzq2706@gmail.com"
+date-released: "2026-11-11"
+version: "1.6"
+license: "CC-BY-4.0"
+repository-code: "https://github.com/rlylz2007/zeta7-conditional-obstruction"
+url: "https://github.com/rlylz2007/zeta7-conditional-obstruction"
+abstract: >-
+  We study the Fauzan–Hankel–Gram construction for the irrationality of odd zeta
+  values. We correct a determinant identity used in earlier work, prove the
+  monotonicity of the real-side term, and isolate the remaining content-drift
+  inputs. The resulting no-go theorem is conditional on six explicitly stated
+  arithmetic inputs; zeta(7) is not proved irrational.
+keywords:
+  - zeta(7)
+  - irrationality
+  - Hankel determinants
+  - harmonic numbers
+  - Lean 4

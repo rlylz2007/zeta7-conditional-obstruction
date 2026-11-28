@@ -1,0 +1,1155 @@
+﻿% ======================================================================
+%  A conditional obstruction to the Hankel--Gram approach to zeta(7)
+%  Draft v1.5 -- 2026-11-10
+%  Build: tectonic main.tex  (or pdflatex/xelatex; uses amsmath, booktabs)
+% ======================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\li}{\operatorname{li}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\DEF}{\operatorname{DEFICIT}}\newcommand{\DEFICIT}{\operatorname{DEFICIT}}\newcommand{\gap}{\operatorname{gap}}\newcommand{\den}{\operatorname{den}}
+\newcommand{\Bound}{\operatorname{Bound7}}
+\newcommand{\Ideal}{\operatorname{Ideal}}
+\newcommand{\content}{\operatorname{content}}
+\newcommand{\pref}{\operatorname{pref}}
+\newcommand{\num}{\operatorname{num}}
+
+\title{\bfseries A conditional obstruction to the\\ Hankel--Gram approach to $\zeta(7)$}
+\author{Zhenqi Liu\\[3pt] Beijing University of Chemical Technology\\[2pt] \texttt{liuzq2706@gmail.com}}
+\date{11 November 2026 (v1.6; citation-only revision of v1.5)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the Fauzan--Hankel--Gram construction, a Hankel-determinant method proposed as an
+approach to the irrationality of $\zeta(5)$ and, by extension, of $\zeta(7)$.
+We prove three unconditional structural results and use them to isolate exactly what the
+method would need at $s=7$. First, we show that the determinant identity used in earlier work
+to reduce the $s$-dependent part of the construction to a single determinant is \emph{false}
+for the actual family (it misses a product of pole residues $\kappa_j$ and a shift $\delta_j$);
+we give the correct identity and an explicit counterexample. Second, we prove unconditionally
+that the ``real-side'' term is monotone: $U_7\ge U_5$ for every $K$ and every nonnegative integrable kernel,
+via an Eulerian-polynomial inequality. Third, we reduce the remaining ``content drift'' input to
+two explicit arithmetic statements about partial harmonic sums --- a pointwise valuation bound
+(V) and a weighted average bound (W) --- together with a published zero-count bound of Altunta\c{s};
+under these we prove
+\[
+  \DEFICIT(K)\;\le\;\Bigl(\tfrac12-\tfrac1{80}+o(1)\Bigr)K^2 .
+\]
+We also show that the argmin-gap part of (A0$'$) follows from a pointwise boundedness statement, and
+explain why a naive Bernoulli-numerator explanation of the observed exceptions cannot work.
+Combining these gives a conditional no-go theorem: for the fixed Fauzan-type sequence
+$(N,q)=(3,6)$, if (H1$^+$) and (CD) hold with $c_A>\beta$, then $\liminf B_7\ge c_A-\beta>0$,
+so no integer-normalized Gram determinant of the sequence can be exponentially small at
+$\zeta(7)$. Numerically we find $c_A\ge0.5125-o(1)$ and $\beta\le0.1844$, hence
+$B_7\ge0.328$ conditionally. We report rigorous computations (content for $K\le54$;
+valuation deficit for $K\le20000$; weighted averages over all $41{,}537$ odd primes up to
+$5\times10^5$, and a zero-count census over $78{,}496$ primes up to $10^6$ (and $664{,}577$ up to $10^7$)), formalize the valuation identities and a concrete instance
+of the corrected determinant identity in Lean~4, and state precisely which inputs remain open.
+We do \emph{not} prove that $\zeta(7)$ is irrational.
+\medskip
+\noindent\textbf{Keywords:} $\zeta(7)$; irrationality; Hankel determinants; harmonic numbers; Lean~4.\par
+\noindent\textbf{2020 Mathematics Subject Classification:} 11J72, 11Y40, 68V20.
+\end{abstract}
+
+\tableofcontents
+
+% ======================================================================
+\section{Introduction}
+% ======================================================================
+
+\subsection{Status of \texorpdfstring{$\zeta(7)$}{zeta(7)}}
+
+Euler's formula gives $\zeta(2k)\in\pi^{2k}\Q$, so even zeta values are transcendental;
+odd zeta values are much harder. Ap\'ery proved $\zeta(3)\notin\Q$ in 1978.
+Ball--Rivoal \cite{BallRivoal} proved that infinitely many odd zeta values are irrational;
+Zudilin \cite{Zudilin} proved that one of $\zeta(5),\zeta(7),\zeta(9),\zeta(11)$ is irrational;
+Lai--Zhou \cite{LaiZhou} proved that at least two of $\zeta(5),\dots,\zeta(35)$ are irrational.
+Recent ``one-of'' results \cite{Liu,Krisman} narrow the window to
+$\{\zeta(7),\dots,\zeta(19)\}$ and $\{\zeta(7),\dots,\zeta(21)\}$ respectively.
+None of these isolates $\zeta(7)$; its irrationality remains open.
+
+A claimed proof of $\zeta(7)\notin\Q$ \cite{AnandZeta7} was later acknowledged by its author to
+be erroneous; see \S\ref{sec:claimed} for a brief audit. A subsequently announced restricted
+preprint \cite{Anand2026} claiming linear independence of all odd zeta values is not publicly
+available and cannot be audited.
+
+\subsection{The Fauzan--Hankel--Gram framework}
+
+Fix odd $s\ge3$ and let
+\begin{equation}
+  w_s(y)=\frac1{12}\,y^s f^{(s-1)}(y),
+  \qquad f(y)=\frac{1}{e^{2\pi y}-1}.
+  \label{eq:ws}
+\end{equation}
+For a positive rational kernel $W(t)$, $t=y^2$, define the Gram-type matrix
+\begin{equation}
+  G_{ij}(X)=\mu_X\bigl(W\,t^{i+j}\bigr)=U_{i+j}+X\,V_{i+j},
+  \qquad 0\le i,j<h,
+  \label{eq:G}
+\end{equation}
+where $\mu_X$ is the linear functional determined by
+\begin{equation}
+  \mu_X\Bigl(\frac1{t+j^2}\Bigr)
+  =\alpha_s\Bigl[j^{s-1}\bigl(X-H_j^{(s)}\bigr)+\frac1{2j}-\frac1{s-1}\Bigr],
+  \qquad
+  \mu_X(t^e)=\frac{(2e+s)!\,|B_{2e+2}|}{24\,(2e+2)!},
+  \label{eq:mu}
+\end{equation}
+with $\alpha_s=(s-1)!/24$, $H_j^{(s)}=\sum_{v\le j}v^{-s}$, and Bernoulli numbers $B_{2e+2}$.
+At $X=\zeta(s)$, $G(\zeta(s))$ is the Gram matrix of monomials with respect to the positive
+weight $W(y^2)w_s(y)$, hence positive definite.
+
+The standard Fauzan-type sequence is
+\begin{equation}
+  W_K(t)=\frac{\mathcal D_N(t)^{q-1}}{\mathcal D_K(t)/\mathcal D_N(t)}=\frac{A_0(t)}{B(t)},
+  \qquad \mathcal D_m(t)=\prod_{j\le m}(t+j^2),
+  \label{eq:W}
+\end{equation}
+with $N=3$, $q=6$, nodes $J=\{N+1,\dots,K\}$, $h=K-N$,
+$P_K=\{1,t,\dots,t^{h-1}\}$ and $\Delta_s(X)=\det(U+XV)\in\Q[X]$. We fix the kernel
+normalization $A_1\equiv1$, so that $A_0=\mathcal D_N^{q-1}A_1=\mathcal D_N^{q-1}$.
+
+The arithmetic normalization is encoded by the content
+\begin{equation}
+  \content(\Delta_s)=\frac{g_s}{L_s},
+  \qquad
+  L_s=\operatorname{lcm}_k\den\bigl([t^k]\Delta_s\bigr),
+  \quad
+  g_s=\gcd_k\bigl(L_s[t^k]\Delta_s\bigr),
+  \label{eq:content}
+\end{equation}
+and the balance
+\begin{equation}
+  a_s=\frac1{K^2}\log\frac{L_s}{g_s},
+  \qquad
+  U_s=\frac1{K^2}\log\Delta_s(\zeta(s)),
+  \qquad
+  B_s=U_s+a_s=\frac1{K^2}\log|P_{s,K}(\zeta(s))|,
+  \label{eq:B}
+\end{equation}
+where $P_{s,K}=(L_s/g_s)\Delta_s\in\Z[t]$ is primitive.
+
+\subsection{Results of this paper}
+
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Correction of the determinant identity} (\S\ref{sec:correction}).
+  The identity used in \cite{prior} to write $\Delta_0$ as an explicit integer times a single
+  determinant is false for $q\ge2$: it omits the factor $\prod_j\kappa_j$ with
+  $\kappa_j=A_0(-j^2)$, and a shift $\delta_j$. We give the correct identity, prove it, and give
+  an exact counterexample for $(K,s)=(6,5)$; we also observe that $\prod_j\kappa_j$ is independent
+  of $s$, so the $s$-difference used in the balance survives.
+\item \textbf{Monotonicity of the real side} (\S\ref{sec:realside}, Lemma~\ref{lem:UL}).
+  Unconditionally, $U_7\ge U_5$ for every $K$ and every nonnegative integrable kernel, via the
+  Eulerian identity $w_7/w_5=(u/v)^2E_6(z)/E_4(z)\ge1$, $z=e^{-2\pi y}$.
+\item \textbf{Reduction of the content drift} (\S\ref{sec:drift}).
+  We prove an exact decomposition of $(a_7-a_5)K^2$ into a single determinant contribution plus
+  an explicitly controlled argmin-gap term, and we prove
+  \[
+    \text{(V)}+(\text{W})+[\text{Altunta\c{s} 2023}]
+    \ \Longrightarrow\
+    \DEFICIT(K)\le\Bigl(\tfrac12-\tfrac1{80}+o(1)\Bigr)K^2 .
+  \]
+\item \textbf{A conditional no-go theorem} (\S\ref{sec:cond}).
+  If (H1$^+$) and (CD) hold with $c_A>\beta$, then $\liminf B_7\ge c_A-\beta>0$, and no
+  integer-normalized Gram determinant of the fixed sequence can be exponentially small at $\zeta(7)$.
+\item \textbf{Numerics and formal verification} (\S\ref{sec:numerics}--\S\ref{sec:lean}):
+  content for $K\le54$; valuation deficit to $K=20000$; weighted averages over the $41{,}537$ odd
+  primes $p\le5\times10^5$ (plus a zero-count census to $10^7$); Lean~4 verification of the valuation identities
+  and of a concrete instance of the corrected determinant identity.
+\end{enumerate}
+
+We stress: \emph{we do not prove that $\zeta(7)$ is irrational}. The paper characterizes what a
+particular method would need, and proves that these needs reduce to two clean open arithmetic
+statements plus a published zero-count theorem.
+
+% ======================================================================
+\section{The failure criterion}
+\label{sec:failure}
+% ======================================================================
+
+Let $Q_K\in\Z[t]$ with $Q_K=m_K\Delta_{s,K}$, $m_K\in\Z_{>0}$. Write
+$\Delta_{s,K}=(g_s/L_s)P_{s,K}$ with $P_{s,K}$ primitive; then $Q_K=n_KP_{s,K}$ for some
+$n_K\in\Z_{\ge1}$. Hence
+\begin{equation}
+  |Q_K(\zeta(s))|=n_K\,|P_{s,K}(\zeta(s))|\ \ge\ e^{K^2B_s(K)} .
+  \label{eq:bridge}
+\end{equation}
+Consequently, if $\liminf_K B_s(K)>0$, then every integer-normalized Gram determinant of the
+sequence is eventually $>1$ in absolute value, so it cannot satisfy the Fauzan-type
+irrationality criterion (which requires $|Q_K(\zeta(s))|<e^{-cK^2}$).
+``Failure of the method'' below means exactly \eqref{eq:bridge}.
+
+Since
+\begin{equation}
+  B_7-B_5=(a_7-a_5)+(U_7-U_5)=:(a_7-a_5)+\mathrm{UL},
+  \label{eq:split}
+\end{equation}
+and $\mathrm{UL}\ge0$ (Lemma~\ref{lem:UL}), a lower bound on $a_7-a_5$ gives a lower bound on $B_7$.
+
+% ======================================================================
+\section{The determinant identity: correction}
+\label{sec:correction}
+% ======================================================================
+
+\subsection{The identity claimed in earlier work}
+
+Let $B(t)=\prod_{j\in J}(t+j^2)$ and let $r_{j,m}$ be the residue of $A_0(t)t^m/B(t)$ at the pole
+$t=-j^2$. Earlier work used $r_{j,m}=(-j^2)^m/B'(-j^2)$, which holds only when $A_0\equiv1$
+(i.e.\ $q=1$). For the actual family $A_0=D_3^5$ this is false: one must include
+\begin{equation}
+  \kappa_j=A_0(-j^2)=\prod_{i=1}^{N}(i^2-j^2)^{q-1}\in\Z .
+  \label{eq:kappa}
+\end{equation}
+
+\begin{theorem}[corrected collapse identity]
+\label{thm:collapse}
+With $\gamma_j=\alpha_s j^{s-1}/B'(-j^2)$, $g_j=\kappa_j\gamma_j$, $P_{m,j}=(-j^2)^m$, $H_C$ the
+polynomial-part contribution, and
+\[
+  \delta_j=\frac{1/(2j)-1/(s-1)}{j^{s-1}},
+  \qquad
+  M_0''=\diag(g)^{-1}P^{-1}H_CP^{-T},
+\]
+one has
+\begin{equation}
+  \Delta_s(X)=(-1)^{\frac{h(h-1)}2}\alpha_s^h\Bigl(\frac{K!}{N!}\Bigr)^{s-1}
+  \Bigl(\prod_{j\in J}\kappa_j\Bigr)
+  \det\Bigl(M_0''+XI-\diag\bigl(H_j^{(s)}-\delta_j\bigr)\Bigr).
+  \label{eq:collapse}
+\end{equation}
+In particular, $\prod_j\kappa_j$ is an integer independent of $s$.
+\end{theorem}
+
+\begin{proof}
+Let $R_m(t)$ be the remainder of $A_0(t)t^m$ modulo $B(t)$, so that
+$A_0t^m/B=Q_m+R_m/B$ with $Q_m$ polynomial. Since the poles are simple,
+$R_m(-j^2)=\kappa_j(-j^2)^m$ with $\kappa_j=A_0(-j^2)$, and hence the residue of $A_0t^m/B$ at
+$t=-j^2$ is
+\[
+  r_{j,m}=\frac{\kappa_j(-j^2)^m}{B'(-j^2)}
+        =\frac{g_j}{\alpha_s j^{s-1}}(-j^2)^m,
+  \qquad g_j:=\kappa_j\gamma_j,\quad \gamma_j=\frac{\alpha_s j^{s-1}}{B'(-j^2)}.
+\]
+From \eqref{eq:mu},
+\[
+  \mu_X\Bigl(\frac{A_0t^m}{B}\Bigr)=\sum_e [Q_m]_e\,\mu_X(t^e)
+  +\sum_{j\in J}r_{j,m}\Bigl[\alpha_s\Bigl(\frac1{2j}-\frac1{s-1}\Bigr)
+  +\alpha_s j^{s-1}\bigl(X-H_j^{(s)}\bigr)\Bigr].
+\]
+The first sum is a constant $C_m$ independent of $X$. Using
+$r_{j,m}\alpha_s j^{s-1}=g_j(-j^2)^m$ and
+$r_{j,m}\alpha_s(1/(2j)-1/(s-1))=g_j\delta_j(-j^2)^m$, we get
+\[
+  U_m=C_m+\sum_{j\in J}g_j\bigl(\delta_j-H_j^{(s)}\bigr)(-j^2)^m,
+  \qquad
+  V_m=\sum_{j\in J}g_j(-j^2)^m .
+\]
+In matrix form, with $P_{m,j}=(-j^2)^m$ ($0\le m\le h-1$),
+\[
+  H_U+XH_V=H_C+P\diag(g)\bigl[M_0''+XI-\diag(H^{(s)}-\delta)\bigr]P^{\mathsf T},
+\]
+where $M_0''=\diag(g)^{-1}P^{-1}H_CP^{-T}$. Taking determinants,
+\[
+  \Delta_s(X)=\det(P)^2\Bigl(\prod_{j\in J}g_j\Bigr)
+  \det\Bigl(M_0''+XI-\diag(H^{(s)}-\delta)\Bigr).
+\]
+Finally,
+\[
+  \det(P)^2\prod_{j\in J}g_j
+  =\Bigl(\prod_j\kappa_j\Bigr)\det(P)^2\prod_j\gamma_j
+  =\Bigl(\prod_j\kappa_j\Bigr)(-1)^{h(h-1)/2}\alpha_s^h\Bigl(\frac{K!}{N!}\Bigr)^{s-1},
+\]
+where the last equality is the Vandermonde identity (proved by multiplying
+$B'(-j^2)=\prod_{i\ne j}(i^2-j^2)$ over $j$ and pairing $i<j$; it contains no $\kappa_j$).
+This gives \eqref{eq:collapse}.
+\end{proof}
+
+\begin{remark}
+The factor $\prod_j\kappa_j$ is an integer (a product of integers $A_0(-j^2)$), and it is
+independent of $s$ because $A_0=D_3^5$ does not depend on $s$. This is the reason the
+$s$-difference \eqref{eq:SK} survives the correction.
+\end{remark}
+
+\subsection{Counterexample to the claimed special case}
+
+For $K=6$, $N=3$, $q=6$, $s=5$, the ratio of the two sides of the claimed identity
+\[
+  \Delta_0=\pm\alpha_s^h\Bigl(\frac{K!}{N!}\Bigr)^{s-1}\det\bigl(M_0-\diag H_j^{(s)}\bigr)
+\]
+is a rational number whose numerator has $81$ decimal digits; the identity fails. It fails for
+all $K=6,8,10,12$ and $s=5,7$ that we tested ($8/8$). The corrected identity \eqref{eq:collapse}
+holds exactly in all these cases ($8/8$, exact rational arithmetic), and is verified
+independently by three implementations; one of them is formalized in Lean~4 for the instance
+$(K,s)=(6,5)$ (\S\ref{sec:lean}).
+
+\begin{corollary}
+\label{cor:SK}
+Since $\prod_j\kappa_j$ does not depend on $s$,
+\begin{equation}
+  S_K:=\sum_{p\le K}\bigl[v_p(\Delta_0^{(5)})-v_p(\Delta_0^{(7)})\bigr]\log p
+  =-\bigl[h\ln30+2\ln(K!/N!)\bigr]+R_K,
+  \label{eq:SK}
+\end{equation}
+where $R_K$ is the valuation difference of the corrected determinants in \eqref{eq:collapse}.
+The originally tabulated values of $S_K$ and $R_K$ remain valid; only their interpretation
+changes. (Numerically the two sides of \eqref{eq:SK} agree to $10^{-13}$ for $K\le36$.)
+\end{corollary}
+
+The following elementary observation is used in \S\ref{sec:drift} to show that the $\kappa$ factor
+alone cannot explain the sparsity of argmin exceptions.
+
+\begin{lemma}[$\kappa$-coverage]
+\label{lem:kappacoverage}
+Let $K\ge6$ and let $p\le K$ be an odd prime. Then there exist $j\in[4,K]$ and
+$i\in\{1,2,3\}$ such that $p\mid i^2-j^2$. Consequently $p\mid\prod_{j=4}^{K}\kappa_j$.
+\end{lemma}
+
+\begin{proof}
+If $K\ge p+3$, take $i=1$ and $j=p+1$; then $j\le p+3\le K$ and
+$j^2-i^2=p(p+2)$ is divisible by $p$.
+If $K\in\{p,p+1,p+2\}$, then $K\ge6$ forces $p\ge5$. For $p=5$ take $j=4$, $i=1$
+($16-1=15$). For $p\ge7$ take $i=3$ and $j=p-3\ge4$; then $j\le p\le K$ and
+$j^2-i^2=p(p-6)$ is divisible by $p$. (The case $p=3$ is covered by $K\ge6=p+3$.)
+Since $p\mid i^2-j^2$ implies $p\mid\kappa_j$ for $q\ge2$, the claim follows.
+\end{proof}
+
+% ======================================================================
+\section{The real side and the conditional no-go theorem}
+\label{sec:realside}
+% ======================================================================
+
+\subsection{Eulerian identity and the monotonicity lemma}
+
+Let $u=2\pi y$, $z=e^{-u}$, $v=1-z$, and let $A_k$ be the Eulerian polynomials
+($A_1=1$, $A_2=1+z$, $A_4=1+11z+11z^2+z^3$,
+$A_6=1+57z+302z^2+302z^3+57z^4+z^5$), with $E_k:=zA_k$.
+Since $f(y)=z/(1-z)$ and $d/du=-z\,d/dz$, the identity
+$\bigl(z\frac{d}{dz}\bigr)^k\bigl[z/(1-z)\bigr]=zA_k(z)/(1-z)^{k+1}$ gives
+\begin{equation}
+  f^{(k)}(y)=(-2\pi)^k\,\frac{E_k(z)}{(1-z)^{k+1}},
+  \qquad\text{hence}\qquad
+  w_s(y)=\frac1{12}y^s f^{(s-1)}(y)\ \propto\ \Bigl(\frac uv\Bigr)^{s}E_{s-1}(z).
+  \label{eq:euler}
+\end{equation}
+Consequently
+\begin{equation}
+  \frac{w_7}{w_5}=\Bigl(\frac uv\Bigr)^2\frac{E_6(z)}{E_4(z)} .
+  \label{eq:ratio}
+\end{equation}
+
+\begin{lemma}
+\label{lem:w}
+For every $y>0$, $w_7(y)\ge w_5(y)$.
+\end{lemma}
+
+\begin{proof}
+Both factors in \eqref{eq:ratio} are $\ge1$: $(u/v)^2\ge1$, and $E_6/E_4\ge1$ because
+\[
+  E_6(z)-E_4(z)=z\bigl(46z+291z^2+301z^3+57z^4+z^5\bigr)\ \ge0
+  \quad\text{for }z\in(0,1).
+\]
+\end{proof}
+
+\begin{lemma}[UL]
+\label{lem:UL}
+Let $W:(0,\infty)\to[0,\infty)$ be integrable, and let
+$G_s(\zeta(s))_{ij}=\int_0^\infty W(y^2)y^{2(i+j)}w_s(y)\,dy$ be the Gram matrix of
+$1,t,\dots,t^{h-1}$ with respect to the positive measure
+$W(t)w_s(\sqrt t)\,dt/(2\sqrt t)$. Then $G_7\succeq G_5\succ0$ and therefore $U_7\ge U_5$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:w}, $G_7-G_5$ is the moment matrix of the nonnegative measure
+$(w_7-w_5)(\sqrt t)\,dt/(2\sqrt t)$, hence positive semidefinite; $G_5$ is positive definite
+because the monomials are linearly independent and $W\,w_5>0$ a.e.
+The determinant is monotone on the positive-definite cone with respect to the Loewner order.
+\end{proof}
+
+\begin{remark}
+Note that entrywise inequalities between Gram matrices do \emph{not} imply determinant
+inequalities; the Loewner-order argument is essential.
+\end{remark}
+
+\subsection{The conditional theorem}
+\label{sec:cond}
+
+\begin{theorem}[H2$'$]
+\label{thm:H2}
+Fix $(N,q,A_1)=(3,6,1)$. Assume
+\begin{itemize}
+\item[(H1$^+$)] there is $\beta$ with $\liminf_K B_5(K)\ge-\beta$, and
+\item[(CD)] there is $c_A$ with $\liminf_K \bigl(a_7(K)-a_5(K)\bigr)\ge c_A$,
+\end{itemize}
+and $c_A>\beta$. Then $\liminf_K B_7(K)\ge c_A-\beta>0$. Consequently there is $K_0$ such that
+for all $K\ge K_0$ and all $m\ge1$ with $m\Delta_{7,K}\in\Z[t]$,
+$|(m\Delta_{7,K})(\zeta(7))|>1$.
+\end{theorem}
+
+\begin{proof}
+Immediate from \eqref{eq:split}, Lemma~\ref{lem:UL} and \eqref{eq:bridge}.
+\end{proof}
+
+\begin{remark}[Quantifiers and scope]
+The theorem concerns a \emph{fixed} sequence ($N,q,A_1$ independent of $K$), the limit
+$K\to\infty$, and integer normalizations by multiples of $\Delta$. It is not a statement about
+all kernels, nor about all Hankel/Gram methods.
+\end{remark}
+
+% ======================================================================
+\section{Reducing the content drift}
+\label{sec:drift}
+% ======================================================================
+
+\subsection{The exact argmin decomposition}
+
+Write $\Delta_s(X)=\sum_{k=0}^{h}\Delta_{s,k}X^k$ and
+$d_p(s)=v_p(L_s)-v_p(g_s)=-\min_k v_p(\Delta_{s,k})$. Define
+\[
+  \gap_p(s)=v_p(\Delta_{s,0})-\min_k v_p(\Delta_{s,k})\ge0 .
+\]
+Summing the identity $d_p(s)=\gap_p(s)-v_p(\Delta_{s,0})$ over primes gives the following exact
+identity (no approximation).
+
+\begin{theorem}
+\label{thm:argmin}
+For every $K$,
+\begin{equation}
+  (a_7-a_5)K^2=S_K+\sum_{p\le K}\bigl(\gap_p(7)-\gap_p(5)\bigr)\log p
+  +\sum_{K<p\mid L_5L_7g_5g_7}\bigl(d_p(7)-d_p(5)\bigr)\log p .
+  \label{eq:argmin}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Start from $(a_7-a_5)K^2=\sum_p(d_p(7)-d_p(5))\log p$, insert
+$d_p=\gap_p-v_p(\Delta_0)$, and split $p\le K$ / $p>K$; the $p\le K$ main part is $S_K$ by
+definition.
+\end{proof}
+
+Identity \eqref{eq:argmin} is verified exactly for $K=6,\dots,36$ (residual $\le2\times10^{-13}$;
+independent implementation: $\le10^{-59}$). It replaces the previously assumed
+``$\operatorname{argmin}=0$'' by an equality with controlled correction terms.
+
+\begin{hypothesis}[(A0$'$)]
+The two correction sums in \eqref{eq:argmin} are $o(K^2)$.
+\end{hypothesis}
+
+Numerically: over the $706$ triples $(K,s,p)$ with $K\le36$, $p\le4K$, $s\in\{5,7\}$,
+together with the runs at $K=42,44,48,54$, exactly eleven primes have
+$\operatorname{argmin}_k v_p(\Delta_k)\ne0$ (all with $\gap\le2$). Four of them satisfy
+$p\le K$, namely $(K,p)=(12,11),(24,19),(42,29),(48,37)$; they contribute to the gap sum in
+\eqref{eq:argmin}. The other seven have $K<p\le4K$; in the scanned data their $d_p(7)=d_p(5)=0$, so they
+contribute to neither correction in \eqref{eq:argmin}. In particular the ``further exceptions'' at
+$K=42$ and $K=44$ are $p=29$ (which is $\le K$ and is one of the three) and $p=89$ (which is $>K$).
+The only nonzero content correction in the scanned range is $K=10$, $s=5$, $p=11$ (note $p>K$),
+where it equals $-2\log 11$.
+
+The gap sum is therefore controlled by a pointwise bound, not by a global smallness assumption.
+Note also that Lemma~\ref{lem:kappacoverage} gives $p\mid\prod_{j=4}^{K}\kappa_j$ for every odd
+$p\le K$, so the $\kappa$-prefactor alone cannot explain the argmin exceptions.
+
+\begin{lemma}[pointwise boundedness implies (A0$'$)]
+\label{lem:A0bounded}
+Put $\theta(K)=\sum_{p\le K}\log p=O(K)$ and suppose there are absolute constants $C,C'$
+independent of $K$ such that $|\gap_p(s)|\le C$ for all primes $p\le K$ (including $p=2$) and
+$s\in\{5,7\}$. Then
+\[
+  \Bigl|\sum_{p\le K}\bigl(\gap_p(7)-\gap_p(5)\bigr)\log p\Bigr|
+  \;\le\;2C\,\theta(K)\;=\;O(CK)\;=\;o(K^2).
+\]
+Moreover, if for every prime $p>K$ dividing $L_5L_7g_5g_7$ one has $p\le C'K$ and
+$|d_p(7)-d_p(5)|\le C$, then the content correction in \eqref{eq:argmin} is also $O(CK)=o(K^2)$.
+\end{lemma}
+
+\begin{proof}
+The first bound is the triangle inequality and $\theta(K)=O(K)$. For the second, the primes in
+question lie in $(K,C'K]$, hence their logarithmic sum is at most $\theta(C'K)=O(C'K)$; multiplying
+by $C$ gives $O(CC'K)=o(K^2)$.
+\end{proof}
+
+\begin{remark}[A naive Bernoulli explanation fails]
+\label{rem:BernoulliNaive}
+It is tempting to attribute the argmin exceptions to divisibility of Bernoulli numerators, since
+$\mu_X(t^e)$ contains $|B_{2e+2}|$. However, for every odd prime $5\le p\le K$ one has
+$2p\le4h-2$ (for $K\ge7$) and $p\mid\operatorname{num}(B_{2p})$ by the classical
+Adams--Voronoi theorem \cite{Vandiver,Kellner}; the exceptional prime $p=3$ plays no role here.
+Hence the condition ``$p\mid\operatorname{num}(B_k)$ for some even $k\le4h-2$'' holds for
+\emph{every} prime in range and cannot explain the sparsity of the exceptions. The actual mechanism
+must involve the $p$-adic valuations and cancellations of the explicit coefficients of
+$\Delta_s$, not only the Bernoulli factors; this remains open.
+\end{remark}
+
+\subsection{The valuation deficit}
+
+For odd prime $p$ and $j\ge1$, write $E=\lfloor\log_p j\rfloor$ and
+\[
+  H_j^{(s)}=\sum_{e=0}^{E}p^{-se}U_e(j),
+  \qquad
+  \mathcal B_s(j)=\sum_{i=0}^{E}p^{si}U_{E-i}(j),
+\]
+so that $H_j^{(s)}=p^{-sE}\mathcal B_s(j)$, $\mathcal B_s(j)$ is $p$-integral,
+$\mathcal B_s(j)\equiv H_{M_0}^{(s)}\pmod{p^s}$ with $M_0=\lfloor j/p^E\rfloor$, and
+$v_p(H_j^{(s)})=-sE+m_s(j)$ with $m_s(j)=v_p(\mathcal B_s(j))\ge0$. Then
+\begin{equation}
+  \DEFICIT_j:=2E-\bigl(v_p(H_j^{(5)})-v_p(H_j^{(7)})\bigr)=m_7(j)-m_5(j).
+  \label{eq:deficit}
+\end{equation}
+If $p\nmid H_{M_0}^{(7)}$, then $m_7=0$ and $\DEFICIT_j\le0$. If $p\mid H_{M_0}^{(7)}$ and
+$t:=v_p(H_{M_0}^{(7)})<7$, then $m_7=t$ and $\DEFICIT_j\le t$. The p-adic valuation of harmonic numbers has a literature (Sanna \cite{Sanna}; Wu--Chen
+\cite{WuChen}); those bounds are vacuous at $x=p$ or restricted to $s=1$ and are not used
+quantitatively here. The case $t\ge7$ requires a
+separate input:
+\begin{hypothesis}[(V)]
+For all odd primes $p$, $1\le M<p$ and $s\in\{5,7\}$, $v_p(H_M^{(s)})\le6$.
+\end{hypothesis}
+
+Combining the first-digit analysis with a layer count gives, under (V),
+\begin{equation}
+  \begin{aligned}
+  \DEFICIT(K)&:=\sum_{p\le K/2}\log p\sum_{j=1}^{K}\DEFICIT_j
+  \le\Bound(K):=\sum_{p\le K/2}W7_p\log p\,S_p(K),\\
+  S_p(K)&=\sum_{e=0}^{\lfloor\log_p K\rfloor}p^e,
+  \end{aligned}
+  \label{eq:bound7}
+\end{equation}
+where $W7_p=\sum_{M<p}v_p(H_M^{(7)})$.
+
+\begin{proof}[Proof of \eqref{eq:bound7}]
+Fix $p\le K/2$ and a layer $e\ge0$. The set of $j$ with $E_p(j)=e$ and first digit
+$M_0(j)=M$ is the block $[Mp^e,(M+1)p^e)$ and contains at most $p^e$ integers $j\le K$.
+If $M_0$ is 7-good, the block's contribution is $\le0$; otherwise it is at most
+$p^e\cdot v_p(H_M^{(7)})$. Summing over $M$ gives $\le p^e W7_p$; summing over $e$ gives the
+factor $S_p(K)$. The layer $e=0$ is included: it corresponds to $j<p$ and contributes at most one
+term per $M$; using $W7_p$ for all $M$ only overcounts the three non-nodes $M=1,2,3$, an
+$O(K)$ total.
+\end{proof}
+
+\subsection{The weighted average and the small primes}
+
+\begin{theorem}[weighted reconstruction]
+\label{thm:weighted}
+Assume (V) and that $\bar W_7^w(K)$ is bounded, where
+\[
+  \bar W_7^w(K)=\frac{\sum_{\sqrt K<p\le K/2}W7_p\,p\log p}
+                       {\sum_{\sqrt K<p\le K/2}p\log p}.
+\]
+Then
+\begin{equation}
+  \frac{\Bound(K)}{K^2}
+  =\frac{\bar W_7^w(K)}{8}+\frac{B_{\rm small}(K)}{K^2}+o(1),
+  \label{eq:bound7w}
+\end{equation}
+where $B_{\rm small}(K)=\sum_{p\le\sqrt K}W7_p\log p\,S_p(K)$.
+\end{theorem}
+
+\begin{proof}
+Write $\Bound=P+Q+B_{\rm small}$ according to $\sqrt K<p\le K/2$ (where $S_p(K)=1+p$) and
+$p\le\sqrt K$. For the middle range,
+$P:=\sum W7_p\,p\log p=\bar W_7^w(K)\,D(K)$ with
+$D(K)=\sum_{\sqrt K<p\le K/2}p\log p$. By the prime number theorem in the form
+$\sum_{p\le x}p\log p=x^2/2+o(x^2)$ (Abel summation from $\theta(x)\sim x$),
+\[
+  D(K)=\frac{(K/2)^2}{2}+o(K^2)-\Bigl(\frac{K}{2}+o(K)\Bigr)=\frac{K^2}{8}+o(K^2).
+\]
+The $e=0$ part of the middle range is
+$Q=\sum_{\sqrt K<p\le K/2}W7_p\log p\le P/\sqrt K=o(K^2)$ because $P=O(K^2)$ by boundedness of
+$\bar W_7^w$ and $1/p<1/\sqrt K$. Hence \eqref{eq:bound7w}.
+\end{proof}
+
+Only (V) is not enough for $B_{\rm small}$: it gives $W7_p\le6(p-1)$ and hence
+$B_{\rm small}(K)\le(3+o(1))K^2$, which is too weak. We use the published zero-count bound of
+Altunta\c{s} \cite{Altuntas}, Theorem~A (stated there under the side condition $p-1\nmid s$,
+which is automatic for $s=7$ since $p-1=7$ has no prime solution): for every prime $p$, every positive integer $s$ and every
+$x\ge1$,
+\begin{equation}
+  J_{p,s}(x):=\#\{n\le x:p\mid H_n^{(s)}\}
+  \le 3x^{\,2/3+\frac1{25\log p}+\frac{\log s}{3\log p}+\frac{\log s}{3\log x}} .
+  \label{eq:altuntas}
+\end{equation}
+\footnote{The statement and the exponent \eqref{eq:altuntas} were checked verbatim against the
+published full text (Bull.\ Korean Math.\ Soc.\ \textbf{60} (2023), no.~4, 933--955,
+doi:10.4134/BKMS.b220399), Theorem~A, both in the introduction and in \S3. We use only the
+resulting $O(p^{2/3+\varepsilon})$ bound.}
+Taking $x=p-1$, $s=7$ gives
+$B_7(p):=\#\{M<p:p\mid H_M^{(7)}\}=O(p^{2/3+\varepsilon})$ (for every fixed $\varepsilon>0$).
+Together with (V) ($W7_p\le6B_7(p)$) this yields
+\begin{equation}
+  B_{\rm small}(K)\le6K\sum_{p\le\sqrt K}\frac{p\log p}{p-1}\,B_7(p)
+  =O\Bigl(K\!\!\sum_{p\le\sqrt K}\!p^{2/3+\varepsilon}\log p\Bigr)
+  =O(K^{11/6+\varepsilon})=o(K^2).
+  \label{eq:small}
+\end{equation}
+
+\begin{theorem}[Lemma B$'$]
+\label{thm:lemmaB}
+Assume (V), the bound (W) $\limsup_K\bar W_7^w(K)\le3.9$, and \eqref{eq:altuntas}. Then for all
+sufficiently large $K$,
+\begin{equation}
+  \DEFICIT(K)\le\Bigl(\frac{3.9}{8}+o(1)\Bigr)K^2
+  =\Bigl(\frac12-\frac1{80}+o(1)\Bigr)K^2
+  \le\frac{K^2}{2}-O(K\log K).
+  \label{eq:lemmaB}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Combine \eqref{eq:bound7}, \eqref{eq:bound7w}, \eqref{eq:small} and (W). The last inequality uses
+$K^2/80\ge CK\log K$ for large $K$.
+\end{proof}
+
+\subsection{Assembly: the content-drift input}
+
+In this subsection we use the following three hypotheses, each of which is numerically supported
+but unproved:
+\begin{itemize}
+\item[(CS)] for $s=5,7$ and all large $K$, every prime divisor of $L_s$ and $g_s$ is $\le K$;
+\item[(A0$'$)] the two correction sums in \eqref{eq:argmin} are $o(K^2)$;
+\item[(A$''$)] $|R_K-R^{\rm lead}_K|=o(K^2)$, where
+  $R^{\rm lead}_K=\sum_{p\le K}\log p\sum_{j=4}^K\bigl(v_p(H_j^{(5)})-v_p(H_j^{(7)})\bigr)$.
+\end{itemize}
+
+\begin{proposition}[H2$'$-CD]
+\label{prop:CD}
+Assume (CS), (A0$'$), (A$''$), (V), (W) and \eqref{eq:altuntas}. Then (CD) holds with
+\begin{equation}
+  c_A\ge1-\frac{\bar W_7^w}{8}-o(1)\ \ge0.5125-o(1).
+  \label{eq:cA}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1 (from $a_7-a_5$ to $R^{\rm lead}$).}
+By \eqref{eq:argmin}, (A0$'$) and (CS), $(a_7-a_5)K^2=S_K+o(K^2)$. By Corollary~\ref{cor:SK},
+$S_K=-E(K)+R_K$ with $E(K)=h\ln30+2\ln(K!/N!)=O(K\log K)=o(K^2)$. By (A$''$),
+$R_K=R^{\rm lead}_K+o(K^2)$. Hence
+\begin{equation}
+  (a_7-a_5)K^2=R^{\rm lead}_K+o(K^2).
+  \label{eq:step1}
+\end{equation}
+
+\emph{Step 2 (splitting $R^{\rm lead}$).}
+Put $w_j(p)=v_p(H_j^{(5)})-v_p(H_j^{(7)})$ and split
+$R^{\rm lead}=\Sigma_{\le K/2}+\Sigma_{>K/2}$ according to $p\le K/2$ or $p>K/2$.
+
+For $p>K/2$ and $j\ge p$ we have $E_p(j)=1$, $M_0=1$ and $H_1^{(s)}=1$ is a $p$-unit, so
+$v_p(H_j^{(s)})=-s$ and $w_j(p)=2$; the contribution of these $j$ is
+$2\sum_{K/2<p\le K}(K-p+1)\log p$. The remaining $j<p$ contribute
+\[
+  \mathrm{noise}:=\sum_{K/2<p\le K}\log p\sum_{4\le j<p}w_j(p).
+\]
+For $p>s+2$, $w_j(p)\ne0$ only if
+$p\mid \operatorname{num}(H_j^{(5)})\operatorname{num}(H_j^{(7)})$; the number of such $j<p$
+is at most $B_5(p)+B_7(p)$, and $|w_j(p)|\le6$ under (V). Therefore, by \eqref{eq:altuntas},
+\[
+  |\mathrm{noise}|\le6\sum_{K/2<p\le K}\bigl(B_5(p)+B_7(p)\bigr)\log p
+  =O(K^{5/3+\varepsilon})=o(K^2).
+\]
+By the prime number theorem,
+\[
+  2\sum_{K/2<p\le K}(K-p+1)\log p=\frac{K^2}{4}+o(K^2)
+\]
+(the computation is the same Abel summation as for $D(K)$ in Theorem~\ref{thm:weighted},
+applied to $[K/2,K]$).
+
+For $p\le K/2$, summing \eqref{eq:deficit} over $j$ gives
+$\sum_{j=4}^{K}w_j(p)=\Ideal_p(K)-\DEFICIT_p(K)$, where
+$\Ideal_p(K)=2\sum_j E_p(j)$ and $\DEFICIT_p(K)=\sum_j\DEFICIT_j$. Hence
+\[
+  \Sigma_{\le K/2}=\Ideal(K)-\DEFICIT(K),
+  \qquad
+  \Ideal(K):=2\sum_{p\le K/2}\log p\sum_{j=4}^{K}E_p(j).
+\]
+We claim $\Ideal(K)=(3/4+o(1))K^2$. Indeed, for $p\le K/2$,
+$\sum_{j=4}^K E_p(j)=\sum_{e\ge1,\,p^e\le K}(K-p^e+1)+O(1)$. The $e=1$ part equals
+\begin{align*}
+  2\sum_{p\le K/2}\log p\,(K-p+1)
+  &=2\Bigl[K\theta(K/2)-\sum_{p\le K/2}p\log p+O(\theta(K/2))\Bigr]\\
+  &=2\bigl[K\cdot K/2-K^2/8\bigr]+o(K^2)=\frac{3K^2}{4}+o(K^2),
+\end{align*}
+and the $e\ge2$ part is $O\bigl(K\sum_{e\ge2}\theta(K^{1/e})\bigr)=O(K^{3/2})=o(K^2)$.
+
+\emph{Step 3 (assembly).}
+Combining Steps 1--2,
+\[
+  R^{\rm lead}_K=K^2-\DEFICIT(K)+o(K^2)
+  \ \ge\ \Bigl(1-\frac12+\frac1{80}-o(1)\Bigr)K^2
+  =\Bigl(\frac12+\frac1{80}-o(1)\Bigr)K^2,
+\]
+where the inequality is Theorem~\ref{thm:lemmaB}. Together with \eqref{eq:step1}, this gives
+\eqref{eq:cA}.
+\end{proof}
+
+% ======================================================================
+\section{Numerical certificates}
+\label{sec:numerics}
+% ======================================================================
+
+All computations were performed with independent implementations; scripts, logs, hashes and
+reproducibility instructions are in the accompanying repository (Appendix~\ref{app:data}).
+
+\subsection{Content computations, $K\le54$}
+
+Exact rational arithmetic (no floating point until the final logarithm) gives:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$K$ & $a_5$ & $a_7$ & $a_7-a_5$ & $K^2(a_7-a_5)$\\
+\midrule
+16 & $-0.495150$ & $0.025014$ & $0.520164$ & $133.16$\\
+20 & $-0.132788$ & $0.472916$ & $0.605704$ & $242.28$\\
+24 & $0.193755$ & $0.831697$ & $0.637942$ & $367.45$\\
+28 & $0.453330$ & $1.145980$ & $0.692650$ & $543.04$\\
+32 & $0.675528$ & $1.402255$ & $0.726727$ & $744.17$\\
+36 & $0.840355$ & $1.576489$ & $0.736134$ & $954.03$\\
+40 & $0.982342$ & $1.724746$ & $0.742404$ & $1187.85$\\
+44 & $1.118468$ & $1.891912$ & $0.773444$ & $1497.39$\\
+50 & $1.280220$ & $2.087349$ & $0.807129$ & $2017.82$\\
+52 & $1.333775$ & $2.153255$ & $0.819480$ & $2215.87$\\
+54 & $1.384384$ & $2.207484$ & $0.823100$ & $2400.16$\\
+\bottomrule
+\end{tabular}
+\caption{Content balance $a_s=K^{-2}\log(L_s/g_s)$ and its drift. In particular
+$a_7-a_5\ge1/2$ for all tested $K\ge16$; the margin grows. The limiting content drift remains
+unproved (this is (CD)).}
+\label{tab:content}
+\end{table}
+
+\subsection{Valuation deficit}
+
+Two independent implementations (exact rationals; and a $p^8$-layered modular algorithm) give:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$K$ & $120$ & $300$ & $1000$ & $2500$ & $5000$ & $20000$\\
+\midrule
+$\DEFICIT/K^2$ & $0.00965$ & $-0.00304$ & $0.00074$ & $0.00046$ & $4.7\times10^{-4}$ & $-8\times10^{-5}$\\
+$\Bound^{(0)}/K^2$ & $0.3751$ & $0.4534$ & $0.4338$ & $0.4333$ & $0.3830$ & $0.3859$\\
+\bottomrule
+\end{tabular}
+\caption{Valuation deficit and its explicit upper bound. The ratio
+$\DEFICIT/\Bound\le0.026$: the actual loss is at most a few percent of the explicit bound.}
+\label{tab:deficit}
+\end{table}
+
+The bound $\Bound^{(0)}$ uses $S_p(K)=\sum_{e=0}^{\lfloor\log_pK\rfloor}p^e$ (including $e=0$).
+Finite-$K$ spikes of $\Bound^{(0)}/K^2$ above $1/2$ occur (max $0.5563$ at $K=86$); for $K\ge184$
+it is $<1/2$ and it tends to $\bar W_7^w/8\approx0.377$ (with $\bar W_7^w$ the weighted average of Table~\ref{tab:Wsplit}). Thus Theorem~\ref{thm:lemmaB} is asymptotic, as
+stated. The same computation extends to $6000\le K\le20000$: $\DEFICIT/K^2\le5\times10^{-4}$ and $R^{\rm lead}_K/K^2$ increases monotonically to $0.99908$.
+
+\textbf{(V) check.} For all odd primes $p\le2\times10^6$ and $s=7$ we have
+$\max v_p(H_M^{(7)})=3$ (attained at $p=7,67,877$, $M=p-1$); for $p\le10^6$ and $s=5$ the maximum
+is also $3$ (attained at $p=5$). The internal double zeros are $p=208121$ ($s=7$) and
+$p=37,93739$ ($s=5$). The scans were performed with the program \texttt{vscan11} (archived in the
+repository; see Appendix~\ref{app:data}) and cross-checked against the earlier implementation on
+$41{,}537$ primes with zero mismatch. A fixed successor of the scan program extends both
+computations to $p\le2.6\times10^6$ (s=7 and s=5); it reproduces the same endpoint and internal
+events and agrees with the previous program on the overlap (s=7 independently verified; s=5 zero
+mismatch on $78{,}497$ primes). This is evidence only.
+
+\textbf{Endpoint interpretation.} For $p>s+2$ and odd $s$, the classical congruence of
+Glaisher \cite{Glaisher00,Glaisher01} (restated, e.g., in \cite[eq.~(17)]{Altuntas};
+modern proofs and extensions in \cite{Mestrovic} and \cite[Thm.~3.2]{Gy2019}),
+\[
+H_{p-1}^{(s)}\equiv-\frac{s(s+1)}{2(s+2)}\,p^2B_{p-s-2}\pmod{p^3},
+\]
+shows that $p^3\mid H_{p-1}^{(s)}$ if and only if $p$ divides the numerator of
+$B_{p-s-2}$, i.e.\ $(p,p-s-2)$ is an irregular pair. For $s=7$ the nondegenerate endpoint
+cases $p=67,877$ correspond to the irregular pairs $(67,58)$ and $(877,868)$; the case $p=7$
+is the degenerate one $p\le s+2$. Thus the endpoint part of (V) is a near-Wolstenholme /
+irregular-pair sparsity question; we use only the numerical values above.
+
+\subsection{The decomposition of \texorpdfstring{$W_s$}{W\_s} and weighted averages}
+
+For odd primes $p$ and odd $s$, put
+\[
+  Z_s(p)=\#\{1\le M\le(p-3)/2:p\mid H_M^{(s)}\},\qquad
+  F_s(p)=[p\mid H_{(p-1)/2}^{(s)}],
+\]
+\[
+  D_s(p)=v_p(H_{p-1}^{(s)})-2,\qquad
+  N_s(p)=\sum_{\substack{1\le M\le p-2\\ p\mid H_M^{(s)}}}
+  \bigl(v_p(H_M^{(s)})-1\bigr).
+\]
+The symmetry $H_{p-1-M}^{(s)}\equiv H_M^{(s)}\pmod p$ gives
+$|B_s(p)|=1+2Z_s(p)+F_s(p)$, and expanding $W_s$ gives the exact identity
+\begin{equation}
+  W_s(p)=2+2Z_s(p)+F_s(p)+D_s(p)+N_s(p).
+  \label{eq:Wsplit}
+\end{equation}
+Moreover $D_s\ge0$ for $p\ge s+3$ (the congruence $H_{p-1}^{(s)}\equiv0\pmod{p^2}$ is proved by an
+elementary pairing argument), and the parity of $|B_s|$ determines $F_s$. Hence \eqref{eq:Wsplit}
+can be verified for all primes using only the pair $(W_s,|B_s|)$, except for the finitely many
+primes where $D_s+N_s\ne0$, which are computed directly.
+
+For all $41{,}537$ odd primes $p\le5\times10^5$, \eqref{eq:Wsplit} holds with no exception, for
+$s=5$ and $s=7$. Weighted by $p\log p$:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+quantity & $s=5$ & $s=7$\\
+\midrule
+$\overline{W_s}$ & $3.01617$ & $3.00661$\\
+$\overline{Z_s}$ & $0.50808$ & $0.50330$\\
+$\overline{F_s}$ & $\approx0$ & $0$\\
+$\overline{D_s}$ & $\approx0$ & $0$\\
+$\overline{N_s}$ & $9\times10^{-6}$ & $2.0\times10^{-5}$\\
+$\overline{W_s}-2$ & $1.01617$ & $1.00661$\\
+\bottomrule
+\end{tabular}
+\caption{Weighted averages of the decomposition \eqref{eq:Wsplit} over all odd primes
+$p\le5\times10^5$. Against the sufficient budget $1.9$ for the ``split'' form of (W), this leaves
+$47\%$ margin; the anomaly term is negligible and the entire difficulty is the weighted average
+of the zero count $Z_7$.}
+\label{tab:Wsplit}
+\end{table}
+
+Exception list: for $s=7$, $D=1$ exactly at $p=7,67,877$ and $N=1$ at $p=208121$; for $s=5$,
+$D=1$ at $p=5$, $N=1$ at $p=37,93739$, and $F_5(37)=1$ is the only nonzero midpoint indicator
+(so ``midpoint never vanishes'' fails for general $s$). The full list is in Appendix~\ref{app:anomaly}.
+
+The decomposition \eqref{eq:Wsplit} was also verified for all odd primes up to $2.6\times10^6$ ($189{,}876$ primes $p\ge11$; zero identity failures and $N_s\ge0$ throughout). At $K=2.6\times10^6$ the weighted values are $\bar k_w=0.49995$, $\bar W_w=2.99990$ and $\Bound_7/K^2=0.37477$, consistent with the $K=10^6$ values in Table~\ref{tab:Wsplit}.
+
+\subsection{Zero counts: census to $10^7$}
+
+For $s=7$, the half-interval zero counts $Z_7(p)$ were computed for all odd primes $p\ge5$ up to $10^7$:
+with $78{,}496$ primes up to $10^6$ one finds $\sum Z_7=39{,}706$ and $\overline{Z_7}=0.50583$;
+up to $10^7$ ($664{,}577$ primes) one finds $\sum Z_7=332{,}733$ and $\overline{Z_7}=0.50067$.
+Define $D(a)=\sum_{p\le a}Z_7(p)-\pi(a)/2$. The observed values of $D(a)/\sqrt{\pi(a)/2}$ are
+compatible with a square-root scale (taking the values $2.31$ at $10^6$ and $0.77$ at $10^7$).
+The per-prime data up to $10^6$ and the aggregated table up to $10^7$ are archived (Appendix~\ref{app:data});
+the $10^7$ census was performed jointly with an independent computational agent. This is numerical
+evidence for the weighted average input (W); it is not a proof.
+
+\subsection{An exact exchange identity and the model main term}
+
+Let $L_M=\operatorname{lcm}(1,\dots,M)$ and
+$N_M=\sum_{j\le M}(L_M/j)^7$ (so that $H_M^{(7)}=N_M/L_M^7$), and
+$n_M(a)=\#\{p:2M<p\le a,\ p\mid N_M\}$. Then, for every $a\ge5$,
+\begin{equation}
+  \sum_{5\le p\le a}Z_7(p)=\sum_{M\le(a-1)/2}n_M(a)-\sum_{5\le p\le a}F_7(p)
+  \label{eq:exchange}
+\end{equation}
+(exact double counting; the last sum corrects for the midpoint terms). In the ``random prime divisor'' model,
+$n_M(a)\approx\sum_{2M<p\le a}1/p=\log\log a-\log\log(2M)+O(1)$, and indeed the elementary
+identity
+\begin{equation}
+  \sum_{M\le(a-1)/2}\bigl(\log\log a-\log\log 2M\bigr)
+  =\frac{\li(a)}2+O(\log\log a)
+  \label{eq:li}
+\end{equation}
+holds (Euler--Maclaurin; verified numerically to relative error $<3\times10^{-3}$ at $a=10^4$ and
+$<5\times10^{-5}$ at $a=10^6$). Relations \eqref{eq:exchange}--\eqref{eq:li} explain the observed main
+term $\pi(a)/2$; however, proving that $n_M(a)$ follows the model for most $M$ is exactly the
+open problem behind (W).
+
+\subsection{A single verification certificate}
+
+A large subset of the claims that can be checked from the stored data is collected in one script, which reports
+PASS/FAIL and SHA-256 hashes. At the time of writing it reports $24/24$ PASS, including:
+the identity \eqref{eq:Wsplit} for all $41{,}537$ odd primes $p\le5\times10^5$, for $s=5$ and
+$s=7$; the weighted averages of Table~\ref{tab:Wsplit} to $5\times10^{-5}$; the cross-validation of
+the $Z_7$ census against an independent implementation; the deep-scan cross-checks
+($41{,}537/41{,}537$, the endpoint $d\ge3$ sets and the internal $d\ge2$ events of \S6.2); the
+Rlead monotonicity check; and the Lean axiom audit.
+
+% ======================================================================
+\section{Formal verification (Lean 4)}
+\label{sec:lean}
+% ======================================================================
+
+Three Lean~4 files (Lean 4.34.0-rc2, Mathlib pinned) formalize the algebraic core.
+
+\begin{itemize}
+\item \texttt{Deficit.lean} (317 lines, 14 audited declarations): in the rational model
+  $H_s=\sum_{e=0}^E p^{-se}U_e$, $B_s=\sum_{i=0}^E p^{si}U_{E-i}$ with $U_e$ $p$-integral, it
+  proves $v_p(H_s)=-sE+v_p(B_s)$ and the identity
+  \[
+    2E-\bigl(v_p(H_5)-v_p(H_7)\bigr)=v_p(B_7)-v_p(B_5),
+  \]
+  as well as the good/bad first-digit valuation lemmas.
+\item \texttt{T13\_Collapse.lean} (229 lines, 10 audited declarations): the Vandermonde factor
+  identity $\prod_j B'(-j^2)=\pm\det(P)^2$ over a general commutative ring, the collapse
+  $\det(P)^2\prod_j(A/B'_j)=\pm A^n$ over $\Q$, and the three-factor $p$-adic valuation lemma.
+\item \texttt{Collapse\_K6\_s5.lean} (machine-generated concrete certificate): the full corrected
+  collapse identity on the real instance $K=6$, $N=3$, $q=6$, $s=5$. With
+  $P_{m,j}=(-j^2)^m$, $g_j=\kappa_j\gamma_j$ and $M_0=\diag(g)^{-1}P^{-1}H_CP^{-T}$, it proves by
+  exact kernel-checked rational arithmetic (\texttt{rw [Matrix.det\_fin\_three]} followed by
+  \texttt{norm\_num}; no \texttt{native\_decide}):
+  (i) the entrywise matrix identities $U=PD(M_0-W)P^{\mathsf T}$ and $V=PDP^{\mathsf T}$;
+  (ii) $\det(U)=\pref\cdot\det(M_0-W)$ with
+  $\pref=(-1)^{h(h-1)/2}\alpha^h(K!/N!)^{s-1}\prod_j\kappa_j$;
+  (iii) the claimed uncorrected identity is \emph{false} for this instance.
+\end{itemize}
+
+All three files compile with exit code $0$, contain no \texttt{sorry}/\texttt{admit}/additional
+axioms (verified with \texttt{\#print axioms}; only \texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}), and are recompilable with a provided script in about $80$ seconds with warm
+caches ($16+16+44$ s).
+
+% ======================================================================
+\section{Discussion}
+% ======================================================================
+
+\subsection{What is proved}
+
+Unconditionally: Theorem~\ref{thm:collapse} (corrected identity), Lemmas~\ref{lem:w}
+and~\ref{lem:UL} (real-side monotonicity), Theorem~\ref{thm:argmin} (exact decomposition), the
+lemmas behind Theorem~\ref{thm:lemmaB} (\eqref{eq:deficit}--\eqref{eq:small}), the exchange
+identity \eqref{eq:exchange} and the model identity \eqref{eq:li}, and the Lean formalizations.
+The numbers in \S\ref{sec:numerics} are rigorous computations over the stated ranges.
+
+Conditionally: Theorem~\ref{thm:H2} (H2$'$) and Proposition~\ref{prop:CD} (CD reduction), under
+the explicitly stated hypotheses.
+
+\subsection{What remains open}
+
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{(V)}: $v_p(H_M^{(s)})\le6$ for $1\le M<p$. Numerically verified for all
+  odd $p\le2\times10^6$ ($s=7$) and $p\le10^6$ ($s=5$); no literature bound is known.
+\item \textbf{(W)}: $\limsup_K\bar W_7^w(K)\le3.9$. Numerically $\approx3.01$ with large margin;
+  this is an equidistribution statement for partial harmonic sums modulo primes.
+\item \textbf{(A0$'$)}, \textbf{(A$''$)}: the argmin-gap and determinant-vs-product stability.
+  The gap part follows from pointwise boundedness (Lemma~\ref{lem:A0bounded}); the observed
+  exceptions are not explained by Bernoulli numerator divisibility alone
+  (Remark~\ref{rem:BernoulliNaive}), so their mechanism remains open. The determinant-vs-product stability
+  (A$''$) is numerical with a strong margin but unproved.
+\item \textbf{(H1$^+$)}: a lower bound for $B_5$. No known argument gives it; the Fauzan preprint
+  \cite{Fauzan} gives only the opposite upper bound. Numerically, the observed maximum of
+  $-B_5(K)$ over $K=20,\dots,50$ is $0.1844$ (same exact content engine); this is the value used
+  as $\beta\le0.1844$ in the abstract, and with $c_A\ge0.5125$ it gives $B_7\ge0.328$.
+\item \textbf{(CD)} itself: the content drift lower bound, unproved.
+\end{enumerate}
+
+The strongest known unconditional zero-count input is Altunta\c{s}'s $p^{2/3}$ bound; it closes the
+small-prime tail but gives nothing for the average (W). A proof of (W) would be a major result in
+the arithmetic of harmonic numbers; a proof of (V) would settle a
+Boyd/Eswarathasan--Levine-type question.
+
+\subsection{Relation to other approaches}
+
+The ``one-of'' results \cite{BallRivoal,Zudilin,LaiZhou,Liu,Krisman}, as well as the linear-independence
+results of Fischler \cite{Fischler}, give irrationality of at least
+one value in a window but cannot isolate $\zeta(7)$: a linear form with coefficients in a window
+cannot be used to deduce a single value without a new separation mechanism. The present paper shows
+that the Fauzan-type Hankel--Gram approach, even in the favorable case of the claimed $\zeta(5)$
+success \cite{Fauzan}, needs exactly the two arithmetic inputs above to exclude $\zeta(7)$; it does
+not produce such a separation.
+
+\subsection{A remark on claimed proofs}
+\label{sec:claimed}
+
+The 2026 preprint of Anand \cite{AnandZeta7} claiming $\zeta(7)\notin\Q$ fails at an exact
+numerical step: rebuilding the outer integral from the paper's own formulas gives
+$453803/288000=+1.5757$, whereas the paper uses $-15.2819$; the claimed final contradiction has the
+wrong sign. The author has acknowledged an error. A later restricted preprint \cite{Anand2026}
+claiming linear independence of all odd zeta values is not publicly available and cannot be
+audited; it should not be treated as evidence.
+
+% ======================================================================
+\appendix
+% ======================================================================
+
+\section{Details for the Eulerian-polynomial inequality}
+\label{app:euler}
+
+Let $g(u)=z/(1-z)$ with $z=e^{-u}$ and $v=1-z$. Since $d/du=-z\,d/dz$, induction using the Eulerian recurrence
+$A_{k+1}(z)=(1+kz)A_k(z)+z(1-z)A_k'(z)$ gives
+\[
+  \Bigl(z\frac{d}{dz}\Bigr)^k g=\frac{zA_k(z)}{(1-z)^{k+1}},\qquad k\ge0 .
+\]
+Hence $f^{(k)}(y)=(-2\pi)^k E_k(z)/(1-z)^{k+1}$ with $E_k=zA_k$, and
+\[
+  w_s(y)=\frac1{12}y^s f^{(s-1)}(y)
+  =\frac1{12}\,y^s\,(2\pi)^{s-1}\,\frac{E_{s-1}(z)}{v^{s}} .
+\]
+Therefore
+\[
+  \frac{w_7}{w_5}=\Bigl(\frac uv\Bigr)^2\frac{E_6(z)}{E_4(z)},
+\]
+which is $\ge1$ because $u/v=2\pi y/(1-e^{-2\pi y})\ge1$ for $y>0$ and
+\[
+  E_6(z)-E_4(z)=z\bigl(46z+291z^2+301z^3+57z^4+z^5\bigr)\ge0
+  \quad\text{for }z\in(0,1).
+\]
+Numerically, $w_7/w_5$ was checked on $y\in[10^{-6},10^2]$ (minimum $\approx29.15>1$; limit at
+$y\to0^+$ equals $6!/4!=30$).
+
+\section{Data and reproducibility}
+\label{app:data}
+
+The computations are organized in the accompanying repository: exact content engine; valuation
+deficit engine; census and weighted-average scripts; zero-count census; Lean sources and logs;
+SHA-256 manifests. The main scripts are deterministic and run in seconds to minutes on a laptop;
+the $10^7$ census is the only substantial computation (performed jointly with an independent
+computational agent and cross-validated on overlapping ranges).
+
+External data used in \S6.4 (census up to $10^7$, Marvis cross-check) are archived under
+\texttt{work/lead/marvis\_data/} with SHA-256 and provenance notes. The deep scans of partial
+harmonic sums are archived separately (with SHA-256 manifests):
+$s=7$ for all odd primes $p\le2\times10^6$ and $s=5$ for $p\le10^6$, together with the W7
+cross-check (41{,}537 primes, zero mismatch).
+
+The unified certificate records PASS/FAIL for $24$ checks and prints SHA-256 hashes. Principal
+data hashes at the time of writing include:
+\begin{itemize}
+\item census of partial harmonic sums ($p\le5\times10^5$, $41{,}537$ primes):
+  \texttt{f98dfe23\ldots1302fb1};
+\item $W_s$ decomposition data: \texttt{b4f5ef6d\ldots ea356676};
+\item cross-validation data with the independent agent: \texttt{1dcbaa51\ldots 4c11d2b};
+\item $W_s$ tables note: \texttt{0ec72203\ldots 7bd01b7};
+\item deep scans: v11 ($s=7$, $p\le2\times10^6$; $s=5$, $p\le10^6$) and the fixed v13 successor
+  ($p\le2.6\times10^6$ for both $s$), archived under \texttt{work/v11scan/} with SHA-256 manifests;
+\item high-$K$ valuation data: \texttt{t18r\_deficit\_highK.json} ($K=6000,\dots,20000$).
+\end{itemize}
+
+\section{The anomaly list}
+\label{app:anomaly}
+
+For $s=7$ and $s=5$, the only primes with $D_s+N_s\ne0$ (among $p\le5\times10^5$) are:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$s$ & $p$ & $|B_s|$ & $W_s$ & $Z_s$ & $F_s$ & $D_s$ & $N_s$ & $v_p(H_{p-1}^{(s)})$\\
+\midrule
+7 & 3 & 1 & 1 & 0 & 0 & $-1$ & 0 & 1\\
+7 & 5 & 1 & 1 & 0 & 0 & $-1$ & 0 & 1\\
+7 & 7 & 1 & 3 & 0 & 0 & 1 & 0 & 3\\
+7 & 67 & 1 & 3 & 0 & 0 & 1 & 0 & 3\\
+7 & 877 & 1 & 3 & 0 & 0 & 1 & 0 & 3\\
+7 & 208121 & 3 & 5 & 1 & 0 & 0 & 1 & 2\\
+5 & 3 & 1 & 1 & 0 & 0 & $-1$ & 0 & 1\\
+5 & 5 & 1 & 3 & 0 & 0 & 1 & 0 & 3\\
+5 & 7 & 1 & 1 & 0 & 0 & $-1$ & 0 & 1\\
+5 & 37 & 8 & 10 & 3 & \textbf{1} & 0 & 1 & 2\\
+5 & 93739 & 3 & 5 & 1 & 0 & 0 & 1 & 2\\
+\bottomrule
+\end{tabular}
+\caption{All primes $p\le5\times10^5$ with $D_s+N_s\ne0$. The prime $p=37$ is the unique case with
+a vanishing midpoint term, $F_5(37)=1$; this shows that the ``midpoint never vanishes''
+phenomenon is specific to $s=7$ in the tested range, not a general fact.}
+\label{tab:anomaly}
+\end{table}
+
+% ======================================================================
+\begin{thebibliography}{99}
+
+\bibitem{prior}
+  \emph{$\zeta(7)$ irrationality: a computational research report} (387 pp., unpublished technical
+  report, 2026). The object of the audit in \S\ref{sec:correction}.
+
+\bibitem{Altuntas}
+  \c{C}.~Altunta\c{s}, \emph{On the $p$-adic valuation of generalized harmonic numbers},
+  Bull.\ Korean Math.\ Soc.\ \textbf{60} (2023), no.~4, 933--955.
+  \href{https://doi.org/10.4134/BKMS.b220399}{doi:10.4134/BKMS.b220399}.
+
+\bibitem{Sanna}
+  C.~Sanna, \emph{On the $p$-adic valuation of harmonic numbers},
+  J.\ Number Theory \textbf{166} (2016), 41--46.
+
+\bibitem{WuChen}
+  B.-L.~Wu and Y.-G.~Chen, \emph{On certain properties of harmonic numbers},
+  J.\ Number Theory \textbf{175} (2017), 66--86.
+
+\bibitem{BallRivoal}
+  K.~Ball and T.~Rivoal, \emph{Irrationality of certain odd zeta values},
+  Bull.\ London Math.\ Soc.\ \textbf{33} (2001), 571--576.
+
+\bibitem{Zudilin}
+  W.~Zudilin, \emph{One of the numbers $\zeta(5),\zeta(7),\zeta(9),\zeta(11)$ is irrational},
+  Uspekhi Mat.\ Nauk \textbf{56} (2001), 149--150.
+
+\bibitem{LaiZhou}
+  L.~Lai and J.~Zhou, \emph{On the irrationality of odd zeta values} (2022), arXiv:2103.00904.
+
+\bibitem{Liu}
+  J.~Liu, \emph{At least one of $\zeta(7),\dots,\zeta(19)$ is irrational},
+  \href{https://zenodo.org/records/23191331}{Zenodo 23191331} (2026); Lean formalization in the repository
+  \texttt{AlexxxxxLiu/odd-zeta-seven-lean}.
+
+\bibitem{Krisman}
+  S.~Krisman, \emph{One of $\zeta(7),\dots,\zeta(21)$ is irrational},
+  hexagonmath:2610.00516 (2026), \href{https://hexagonmath.org/}{hexagonmath.org}
+  (the arXiv identifier 2610.00516 belongs to an unrelated paper).
+
+\bibitem{Fauzan}
+  A.~Fauzan, \emph{$\zeta(5)$ is irrational}, \href{https://zenodo.org/records/22826419}{Zenodo 22826419} (2026), preprint.
+
+\bibitem{Fischler}
+  S.~Fischler, \emph{Linear independence of odd zeta values using Siegel's lemma},
+  J.\ London Math.\ Soc.\ (2) \textbf{113} (2026), e70535.
+
+\bibitem{AnandZeta7}
+  P.~Anand, \emph{Zeta 7 is irrational}, \href{https://zenodo.org/records/22920911}{Zenodo 22920911}, v1 (2026); erroneous, see
+  \S\ref{sec:claimed}.
+
+\bibitem{Anand2026}
+  P.~Anand, \emph{All odd zeta values are linearly independent over $\Q$},
+  \href{https://zenodo.org/records/23881491}{Zenodo 23881491}, v1 (2026), restricted access; not verifiable.
+
+\bibitem{Mestrovic}
+R.~Me\v{s}trovi\'c, \emph{Some Wolstenholme type congruences},
+Math.\ Appl.\ (Brno) \textbf{2} (2013), no.~1, 35--42.
+\href{https://doi.org/10.13164/MA.2013.04}{doi:10.13164/MA.2013.04}.
+
+\bibitem{Glaisher00}
+J.~W.~L.~Glaisher, \emph{On the residues of the sums of products of the first $p-1$,
+and their powers, to modulus $p^2$ or $p^3$},
+Quart.\ J.\ Math.\ \textbf{31} (1900), 321--353.
+
+\bibitem{Glaisher01}
+J.~W.~L.~Glaisher, \emph{On the residues of the sums of the inverse powers of numbers
+in arithmetical progression},
+Quart.\ J.\ Math.\ \textbf{32} (1901), 271--288.
+
+\bibitem{Gy2019}
+R.~Gy, \emph{Extended congruences for harmonic numbers} (2019),
+\href{https://arxiv.org/abs/1902.05258}{arXiv:1902.05258}.
+
+\bibitem{Vandiver}
+  H.~S.~Vandiver, \emph{Note on the divisors of the numerators of Bernoulli's numbers},
+  Proc.\ Nat.\ Acad.\ Sci.\ USA \textbf{18} (1932), no.~9, 594--597.
+
+\bibitem{Kellner}
+  B.~C.~Kellner, \emph{On irregular prime power divisors of the Bernoulli numbers},
+  Math.\ Comp.\ \textbf{76} (2007), no.~257, 405--441.
+
+\end{thebibliography}
+
+\end{document}
+
+
+

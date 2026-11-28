@@ -1,0 +1,5 @@
+'Zeta7CollapseK6s5.corrected_identity_X0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zeta7CollapseK6s5.claimed_identity_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zeta7CollapseK6s5.U_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zeta7CollapseK6s5.V_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zeta7CollapseK6s5.hM0mH' depends on axioms: [propext, Classical.choice, Quot.sound]
