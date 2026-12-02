@@ -1,6 +1,6 @@
 # A conditional obstruction to the Hankel–Gram approach to ζ(7)
 
-**Status:** research preprint, v1.6 (11 November 2026).  
+**Status:** two research preprints (main paper v1.6, 11 November 2026; second paper draft v0.1, 2 December 2026).  
 **Important:** this repository does **not** prove that ζ(7) is irrational, and it does **not** claim that all possible approaches fail. The main theorem is a **conditional no-go** for one fixed Fauzan-type sequence, under six explicitly stated arithmetic inputs.
 
 ## What the paper does
@@ -19,11 +19,20 @@ Conditional result:
 
 Numerically, content is computed for K ≤ 54, valuation deficit for K ≤ 20000, weighted averages over 41,537 primes, a zero-count census to 10⁷ (aggregate), and W_s data to 2.6×10⁶. These are numerical inputs/evidence, **not** proofs of (V) or (W).
 
+## Second paper
+
+The repository also hosts the independent paper
+[*Reflection towers and the p-adic zero set of partial harmonic sums*](papers/reflection-census/main.pdf) (draft v0.1, 9 pages). It proves an elementary reflection identity, derives the
+zero-pairing and double-zero criterion, and records a complete s=7 double-zero
+census to 10^7 with the exact W7 decomposition and weighted averages to K=2×10^7.
+It does not prove (V), (W), or the irrationality of ζ(7).
+
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `paper/` | LaTeX source and compiled PDF of v1.6 |
+| `paper/` | Main paper: LaTeX source and PDF of v1.6 |
+| `papers/` | Second paper (`papers/reflection-census/`) and its data/verification |
 | `lean/` | Lean 4 sources and logs for the formal certificates (rebuild notes in `lean/README.md`) |
 | `verify/` | Self-contained `verify_ancillary.py` (14 checks) + compressed data |
 | `data/` | Compressed scan/census data and summary JSONs (full datasets are not stored here) |
@@ -34,9 +43,10 @@ Numerically, content is computed for K ≤ 54, valuation deficit for K ≤ 20000
 
 ```bash
 python verify/verify_ancillary.py
+python papers/reflection-census/verify_numbers.py
 ```
 
-Expected output: **14/14 checks PASS, 0 FAIL**. This check needs only the files in this repository (no external data, no Lean installation).
+Expected output: **14/14** and **14/14** checks PASS. Both scripts use only files in this repository (no external data, no Lean installation).
 
 ## Build the paper
 
@@ -44,6 +54,9 @@ Requires a TeX distribution with the standard packages `amsmath`, `amsthm`, `boo
 
 ```bash
 cd paper
+tectonic -X compile main.tex
+
+cd ../papers/reflection-census
 tectonic -X compile main.tex
 ```
 
@@ -70,6 +83,8 @@ See [`CHANGELOG.md`](CHANGELOG.md) and [`docs/CORRECTIONS.md`](docs/CORRECTIONS.
 If you use this material, please cite the preprint (see [`CITATION.cff`](CITATION.cff)):
 
 > Zhenqi Liu, *A conditional obstruction to the Hankel–Gram approach to ζ(7)*, preprint v1.6, 2026.
+>
+> Zhenqi Liu, *Reflection towers and the p-adic zero set of partial harmonic sums*, draft v0.1, 2026.
 
 ## License
 

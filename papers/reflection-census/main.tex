@@ -1,0 +1,686 @@
+% ======================================================================
+%  Reflection towers and the p-adic zero set of partial harmonic sums
+%  Draft v0.1 — 2026-12-02
+%  Build: tectonic -X compile main.tex
+% ======================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Zp}{\mathbb{Z}_p}
+\newcommand{\Hm}[2]{H_{#1}^{(#2)}}
+\newcommand{\vp}{v_p}
+\newcommand{\num}{\operatorname{num}}
+\newcommand{\lcm}{\operatorname{lcm}}
+
+\title{\bfseries Reflection towers and the $p$-adic zero set\\ of partial harmonic sums}
+\author{Zhenqi Liu\\[3pt] Beijing University of Chemical Technology\\[2pt] \texttt{liuzq2706@gmail.com}}
+\date{2 December 2026 (draft v0.1)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For odd $s\ge 3$ and primes $p>s+2$ we study the partial harmonic sums
+$H_M^{(s)}=\sum_{j=1}^{M}j^{-s}$ in $\Z_p$. We prove an elementary reflection
+identity
+\[
+H_{p-1-M}^{(s)}\equiv H_{p-1}^{(s)}
++\sum_{j=0}^{r-1}\binom{s+j-1}{j}p^jH_M^{(s+j)}\pmod{p^r},
+\]
+whose $r=2$ case gives a zero-pairing symmetry and a double-zero criterion,
+and whose higher levels produce a nested tower of conditions equivalent to
+$v_p(H_M^{(s)})\ge r$.  We use the tower and extensive computation to determine
+the complete zero and double-zero sets of $H_M^{(s)}$ for $s=7$ and $p\le10^7$
+(and for $s=5$ to $2.6\times10^6$): the only internal double zero for $s=7$ is
+$(p,M)=(208121,35897)$, while the endpoint valuations exceed $2$ only at
+$p=67,877$ (apart from the degenerate prime $p=7$).  Consequently the
+decomposition $W_7(p)=2+2Z_7(p)+F_7(p)+D_7(p)+N_7(p)$ is completely explicit
+on all $664{,}578$ odd primes $p\le10^7$, and the weighted average
+$\overline W_7^w(K)$ is computed exactly for $K\le2\times10^7$; it stays below
+$3.0103$.  These are finite numerical results and structural identities,
+not proofs of the pointwise valuation bound (V), the weighted bound (W), or
+the irrationality of $\zeta(7)$.
+\end{abstract}
+
+\medskip
+\noindent\textbf{Keywords:} partial harmonic sums; $p$-adic valuations;
+reflection identities; Wolstenholme primes; irregular pairs; computation.
+
+\noindent\textbf{2020 Mathematics Subject Classification:} 11A07, 11B68, 11Y40.
+
+% ======================================================================
+\section{Introduction}
+% ======================================================================
+
+Let $s$ be an odd positive integer and, for a prime $p>s+1$ and
+$1\le M\le p-1$, put
+\[
+  H_M^{(s)}=\sum_{j=1}^{M}j^{-s}\in\Zp .
+\]
+The distribution of the zeros of $H_M^{(s)}$ modulo $p$, and of the
+$p$-adic valuations of the individual sums, is a classical topic going back
+to Wolstenholme and Glaisher and studied more recently by
+Eswarathasan--Levine \cite{EL}, Boyd \cite{Boyd}, and Altunta\c{s}
+\cite{Altuntas}.  The special case $s=1$ is tied to Wolstenholme primes
+(OEIS A088164); for odd $s\ge3$ the endpoint valuation
+$v_p(H_{p-1}^{(s)})$ is governed by the Bernoulli number
+$B_{p-s-2}$ (Glaisher \cite{Glaisher00,Glaisher01}; see also
+Me\v{s}trovi\'c \cite{Mestrovic} and Gy \cite{Gy}).
+
+The present paper is a companion to the preprint \cite{Liu2026}, where the
+decomposition
+\[
+  W_s(p)=2+2Z_s(p)+F_s(p)+D_s(p)+N_s(p)
+\]
+and the weighted averages of the $W_s(p)$ are used in a conditional
+obstruction to the Hankel--Gram approach to $\zeta(7)$.  Here we isolate the
+$p$-adic structure behind the zero set and record a complete computation to
+$10^7$.  The paper is self-contained and does not rely on the conditional
+input of \cite{Liu2026}; in particular, it does not prove that $\zeta(7)$ is
+irrational.
+
+\subsection*{Main results}
+
+\begin{enumerate}[label=(\Alph*)]
+\item \textbf{Reflection theorem.} For odd $s\ge3$, $p\ge s+3$,
+  $0\le M\le p-1$ and $r\ge1$,
+  \begin{equation}\label{eq:reflection}
+    H_{p-1-M}^{(s)}\equiv H_{p-1}^{(s)}
+    +\sum_{j=0}^{r-1}\binom{s+j-1}{j}p^jH_M^{(s+j)}
+    \pmod{p^r}.
+  \end{equation}
+  In particular, for $r=2$ (using the generalized Wolstenholme congruence
+  $H_{p-1}^{(s)}\equiv0\pmod{p^2}$),
+  \[
+    H_{p-1-M}^{(s)}\equiv H_M^{(s)}+s\,pH_M^{(s+1)}
+    \pmod{p^2}.
+  \]
+  For $r=3$ the ``clean'' version without the endpoint term is equivalent to
+  $p^3\mid H_{p-1}^{(s)}$, hence, for $p>s+2$, to the irregular pair
+  condition $p\mid\num(B_{p-s-2})$.
+\item \textbf{Zero pairing and double zeros.} The zeros of $H_M^{(s)}$ modulo
+  $p$ are paired by $M\mapsto p-1-M$; consequently
+  $\mathcal B_s(p):=\#\{1\le M\le p-1:p\mid H_M^{(s)}\}=1+F_s(p)+2Z_s(p)$.
+  If $p^2\mid H_M^{(s)}$, then $p^2\mid H_{p-1-M}^{(s)}$ if and only if
+  $p\mid H_M^{(s+1)}$; otherwise the paired valuation is exactly $1$.
+\item \textbf{Reflection tower.} Define
+  \[
+    \Phi_r(M):=H_{p-1}^{(s)}
+    +\sum_{j=0}^{r-1}\binom{s+j-1}{j}p^jH_M^{(s+j)}\pmod{p^r}.
+  \]
+  Then $v_p(H_{p-1-M}^{(s)})\ge r\iff\Phi_r(M)\equiv0\pmod{p^r}$, and the
+  sets $L_r=\{(p,M):\Phi_r(M)\equiv0\pmod{p^r}\}$ are nested.  For $s=7$,
+  a violation of the pointwise bound (V) at level $7$ is exactly a point of
+  $L_7$ for $M$ or $p-1-M$.
+\item \textbf{Census.} For $s=7$ and all $664{,}578$ odd primes $p\le10^7$,
+  the only internal double zero is $(p,M)=(208121,35897)$; the endpoint
+  valuation exceeds $2$ only at $p=67,877$ (and at the degenerate $p=7$);
+  $F_7(p)=0$ for all $p\ge3$.  Hence
+  \[
+    W_7(p)=2+2Z_7(p)+\mathbf 1_{p\in\{67,877\}}
+    +\mathbf 1_{p=208121}\qquad(p\ge11),
+  \]
+  with $W_7(3)=W_7(5)=1$ and $W_7(7)=3$.  The weighted averages
+  $\overline W_7^w(K)$ for $K\le2\times10^7$ are given in
+  Table~\ref{tab:Wbar}; the maximum in this range is at most $3.0103$.
+\end{enumerate}
+
+The identities in (A)--(C) are proved; the computations in (D) are finite
+numerical results, recorded with their data and reproducible scripts.  None
+of them proves (V), (W), or the irrationality of $\zeta(7)$.
+
+\subsection*{Notation}
+Throughout, $p$ is an odd prime, $s\ge3$ is odd, and $p>s+2$ unless stated
+otherwise.  All congruences are in $\Zp$; $\num(B_k)$ denotes the numerator
+of the Bernoulli number $B_k$ in lowest terms.  The Bernoulli numbers are
+normalized by $B_1=-1/2$.
+
+% ======================================================================
+\section{Reflection identities}
+% ======================================================================
+
+We begin with the generalized Wolstenholme congruence; the proof is the
+standard pairing argument and is included for completeness.
+
+\begin{lemma}[Generalized Wolstenholme]\label{lem:wol}
+For odd $s\ge1$ and $p\ge s+3$,
+\[
+  H_{p-1}^{(s)}\equiv0\pmod{p^2}.
+\]
+\end{lemma}
+
+\begin{proof}
+Pair $k$ with $p-k$ for $1\le k\le(p-1)/2$.  Since $s$ is odd,
+\[
+  k^{-s}+(p-k)^{-s}
+  =k^{-s}\Bigl[1-\Bigl(1-\frac pk\Bigr)^{-s}\Bigr]
+  =\frac{s\,p}{k^{s+1}}+O(p^2).
+\]
+Hence
+\[
+  H_{p-1}^{(s)}=s\,p\sum_{k\le(p-1)/2}k^{-(s+1)}+O(p^2).
+\]
+The half-sum is congruent to half of the full sum
+$\sum_{k=1}^{p-1}k^{-(s+1)}$ modulo $p$; by Fermat,
+$k^{-(s+1)}\equiv k^{p-s-2}\pmod p$, and the full power sum vanishes modulo
+$p$ because $0<p-s-2<p-1$.  Therefore the half-sum is $0\bmod p$, and the
+claim follows.
+\end{proof}
+
+\begin{theorem}[Reflection]\label{thm:reflection}
+Let $s\ge3$ be odd, $p\ge s+3$, $0\le M\le p-1$ and $r\ge1$.  Then
+\begin{equation}\label{eq:reflection-thm}
+  H_{p-1-M}^{(s)}
+  \equiv H_{p-1}^{(s)}
+  +\sum_{j=0}^{r-1}\binom{s+j-1}{j}p^jH_M^{(s+j)}
+  \pmod{p^r}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Expanding $(p-k)^{-s}$ for $1\le k<p$ gives
+\[
+  (p-k)^{-s}=(-k)^{-s}\Bigl(1-\frac pk\Bigr)^{-s}
+  =-\sum_{j\ge0}\binom{s+j-1}{j}p^jk^{-(s+j)},
+\]
+where we used $(-1)^{-s}=-1$ for odd $s$.  Summing over $k=1,\dots,M$ and
+using
+\[
+  H_{p-1}^{(s)}=H_{p-1-M}^{(s)}+\sum_{k=1}^{M}(p-k)^{-s},
+\]
+we obtain
+\[
+  H_{p-1-M}^{(s)}
+  =H_{p-1}^{(s)}+\sum_{j\ge0}\binom{s+j-1}{j}p^jH_M^{(s+j)}.
+\]
+Reducing modulo $p^r$ and keeping $j=0,\dots,r-1$ yields
+\eqref{eq:reflection-thm}.
+\end{proof}
+
+\begin{corollary}[The $r=2$ case]\label{cor:r2}
+For $p\ge s+3$ and $0\le M\le p-1$,
+\[
+  H_{p-1-M}^{(s)}\equiv H_M^{(s)}+s\,pH_M^{(s+1)}\pmod{p^2}.
+\]
+In particular, $p\mid H_M^{(s)}$ if and only if $p\mid H_{p-1-M}^{(s)}$.
+\end{corollary}
+
+\begin{proof}
+Use Theorem~\ref{thm:reflection} with $r=2$ and
+$H_{p-1}^{(s)}\equiv0\pmod{p^2}$ from Lemma~\ref{lem:wol}.
+\end{proof}
+
+\begin{corollary}[The $r=3$ endpoint gate]\label{cor:gate}
+For $p>s+2$, the congruence
+\[
+  H_{p-1-M}^{(s)}\equiv H_M^{(s)}+s\,pH_M^{(s+1)}
+  +\frac{s(s+1)}2p^2H_M^{(s+2)}\pmod{p^3}
+\]
+holds for all $M$ if and only if $p^3\mid H_{p-1}^{(s)}$, equivalently
+$p\mid\num(B_{p-s-2})$.
+\end{corollary}
+
+\begin{proof}
+The difference between the two sides is $H_{p-1}^{(s)}$ by
+Theorem~\ref{thm:reflection} with $r=3$.  The classical congruence of
+Glaisher \cite{Glaisher00,Glaisher01} (see also Me\v{s}trovi\'c
+\cite{Mestrovic} and Gy \cite{Gy}) gives
+\[
+  H_{p-1}^{(s)}\equiv-\frac{s(s+1)}{2(s+2)}\,p^2B_{p-s-2}\pmod{p^3}
+\]
+for $p>s+2$; the coefficient is a $p$-adic unit, hence the endpoint term
+vanishes modulo $p^3$ if and only if $p$ divides the numerator of
+$B_{p-s-2}$.
+\end{proof}
+
+\begin{corollary}[Midpoint identity]\label{cor:mid}
+Let $M=(p-1)/2$.  Then for every $r\ge1$,
+\[
+  0\equiv H_{p-1}^{(s)}
+  +\sum_{j=1}^{r-1}\binom{s+j-1}{j}p^jH_M^{(s+j)}
+  \pmod{p^r}.
+\]
+For $s=7$ and $r=3$,
+\[
+  0\equiv H_{p-1}^{(7)}+7p\,H_{(p-1)/2}^{(8)}
+  +28p^2H_{(p-1)/2}^{(9)}\pmod{p^3}.
+\]
+\end{corollary}
+
+\begin{proof}
+Take $M=(p-1)/2$ in Theorem~\ref{thm:reflection}; then
+$p-1-M=M$, so the left side equals the $j=0$ term $H_M^{(s)}$ on the right,
+and it cancels.
+\end{proof}
+
+\begin{remark}
+The congruence modulo $p$ in Corollary~\ref{cor:r2} is the classical
+reflection/pairing symmetry of partial harmonic sums (Wolstenholme,
+Glaisher; see also the discussion in Eswarathasan--Levine \cite{EL} and Boyd
+\cite{Boyd}).  The modulo $p^2$ form with the explicit term
+$s\,pH_M^{(s+1)}$, and the midpoint identity, are the forms used below; we do
+not claim a priority for them.  The essential point for the application is the
+endpoint gate in Corollary~\ref{cor:gate}, which shows that the ``clean''
+reflection at level $3$ is blocked exactly by a fixed-offset irregular pair.
+\end{remark}
+
+% ======================================================================
+\section{Zeros, double zeros, and the tower}
+% ======================================================================
+
+For odd $p$ and odd $s$, put
+\[
+  Z_s(p)=\#\{1\le M\le(p-3)/2:p\mid H_M^{(s)}\},\qquad
+  F_s(p)=[\,p\mid H_{(p-1)/2}^{(s)}\,],
+\]
+and let
+\[
+  D_s(p)=v_p(H_{p-1}^{(s)})-2,\qquad
+  N_s(p)=\sum_{\substack{1\le M\le p-2\\p\mid H_M^{(s)}}}
+  \bigl(v_p(H_M^{(s)})-1\bigr).
+\]
+Thus $D_s$ records the endpoint excess over the generalized Wolstenholme
+valuation $2$, and $N_s$ records the excess of all other zeros.
+
+\begin{corollary}[Zero pairing]\label{cor:pair}
+For $p\ge s+3$,
+\[
+  p\mid H_M^{(s)}\iff p\mid H_{p-1-M}^{(s)},\qquad 1\le M\le p-1,
+\]
+and therefore
+\begin{equation}\label{eq:Bs}
+  \mathcal B_s(p):=\#\{1\le M\le p-1:p\mid H_M^{(s)}\}
+  =1+F_s(p)+2Z_s(p).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+The first assertion is Corollary~\ref{cor:r2}.  The endpoint $M=p-1$ is a
+zero by Lemma~\ref{lem:wol}; the remaining zeros are paired by
+$M\mapsto p-1-M$, with the midpoint contributing $F_s(p)$.
+\end{proof}
+
+\begin{corollary}[Double-zero criterion]\label{cor:double}
+Suppose $p^2\mid H_M^{(s)}$.  Then
+\[
+  p^2\mid H_{p-1-M}^{(s)}\iff p\mid H_M^{(s+1)}.
+\]
+More generally, if $v_p(H_M^{(s)})=t\ge2$ and
+$p\nmid H_M^{(s+1)}$, then
+\[
+  v_p(H_{p-1-M}^{(s)})=1.
+\]
+\end{corollary}
+
+\begin{proof}
+By Corollary~\ref{cor:r2},
+$H_{p-1-M}^{(s)}\equiv spH_M^{(s+1)}\pmod{p^2}$.  Since $p\nmid s$, the
+right side is divisible by $p^2$ exactly when $p\mid H_M^{(s+1)}$; otherwise
+it has valuation exactly $1$.
+\end{proof}
+
+\begin{theorem}[Reflection tower]\label{thm:tower}
+For $r\ge1$ define
+\[
+  \Phi_r(M):=H_{p-1}^{(s)}
+  +\sum_{j=0}^{r-1}\binom{s+j-1}{j}p^jH_M^{(s+j)}\pmod{p^r}.
+\]
+Then, for $0\le M\le p-1$,
+\begin{equation}\label{eq:tower}
+  v_p(H_{p-1-M}^{(s)})\ge r
+  \iff \Phi_r(M)\equiv0\pmod{p^r}.
+\end{equation}
+Equivalently, applied with $M$ replaced by $p-1-M$,
+\[
+  v_p(H_M^{(s)})\ge r
+  \iff H_{p-1}^{(s)}
+  +\sum_{j=0}^{r-1}\binom{s+j-1}{j}p^jH_{p-1-M}^{(s+j)}
+  \equiv0\pmod{p^r}.
+\]
+The sets
+\[
+  L_r=\{(p,M):0\le M\le p-1,\ \Phi_r(M)\equiv0\pmod{p^r}\}
+\]
+are nested: $L_1\supseteq L_2\supseteq L_3\supseteq\cdots$.
+\end{theorem}
+
+\begin{proof}
+The first equivalence is exactly Theorem~\ref{thm:reflection}.  The second
+follows by applying it to $p-1-M$ (whose mirror is $M$).  Nesting is
+immediate from the definition modulo $p^r$.
+\end{proof}
+
+\begin{remark}\label{rem:tower}
+The tower is the precise sense in which high valuations are not arbitrary:
+a point of $L_r$ must satisfy the $r$-th level congruence, which involves the
+endpoint term $H_{p-1}^{(s)}$ and the harmonic sums of orders
+$s,s+1,\dots,s+r-1$.  At level $r=3$, the endpoint term is responsible for
+the irregular-pair obstruction of Corollary~\ref{cor:gate}; at level $r=2$ it
+vanishes by Lemma~\ref{lem:wol}.  The tower does not by itself give an upper
+bound for $v_p$; it only gives a nested description of the high-valuation
+events.
+\end{remark}
+
+\begin{lemma}[Integer form]\label{lem:integer}
+Let $s=7$ and $N_M=L_M^7H_M^{(7)}$ with $L_M=\lcm(1,\dots,M)$.  For
+$1\le M<p$, $p\nmid L_M$, hence
+\[
+  v_p(H_M^{(7)})=v_p(N_M).
+\]
+Consequently the pointwise bound $v_p(H_M^{(7)})\le6$ for all $1\le M<p$ is
+equivalent to $p^7\nmid N_M$ for all such $M$.
+\end{lemma}
+
+\begin{proof}
+Since $M<p$, every prime divisor of $L_M$ is $<p$, so $p\nmid L_M$; the
+valuation is unchanged by multiplying by the $p$-adic unit $L_M^7$.
+\end{proof}
+
+\begin{example}[The unique internal double zero for $s=7$]
+The computation described in \S\ref{sec:census} finds exactly one pair
+$(p,M)=(208121,35897)$ with $p^2\mid H_M^{(7)}$ and
+$1\le M\le(p-3)/2$ in the range $p\le10^7$; here
+$v_p(H_M^{(7)})=2$.  Its mirror is $M'=p-1-M=172223$.  Corollary
+\ref{cor:double} predicts that the mirror is a simple zero exactly when
+$p\nmid H_M^{(8)}$; indeed
+$H_M^{(8)}\equiv58885\pmod p$, and a direct computation gives
+$H_{M'}^{(7)}\equiv42{,}472{,}084{,}954\not\equiv0\pmod{p^2}$, so
+$v_p(H_{M'}^{(7)})=1$.  This illustrates the ``one-sided'' nature of high
+valuations.
+\end{example}
+
+% ======================================================================
+\section{The census to \texorpdfstring{$10^7$}{10^7}}\label{sec:census}
+% ======================================================================
+
+\subsection{Data and method}
+
+The computations combine three programs:
+\begin{itemize}
+\item \texttt{vscan13}, which scans all $M$ modulo $p^3$ (with a cap at
+  valuation $3$) for $s=5,7$ up to $p\le2.6\times10^6$;
+\item \texttt{vscan\_z7}, which computes the half-interval zero counts
+  $Z_s(p)$ modulo $p$ for all odd primes $p\le10^7$;
+\item segment scans for the interval $(2.6\times10^6,10^7]$, merged and
+  checked against the exact prime set.
+\end{itemize}
+The census contains $664{,}578$ odd primes $3\le p\le10^7$.  The identities
+$k_7^{\rm full}=2k_7^{\rm half}+f_7$ and
+$k_5^{\rm full}=2k_5^{\rm half}+f_5$ were checked on all rows with zero
+mismatches, and the three segments were checked against an independent
+prime sieve.
+
+\subsection{The zero and double-zero sets}
+
+Table~\ref{tab:zeros} summarizes the events.  Here ``endpoint $v=3$'' means
+$v_p(H_{p-1}^{(s)})=3$; ``internal $v=2$'' means $p^2\mid H_M^{(s)}$ with
+$1\le M\le(p-3)/2$ and $v_p(H_M^{(s)})=2$.  The primes marked by $*$ are
+degenerate ($p\le s+2$).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}cclll@{}}
+\toprule
+$s$ & range & endpoint $v=3$ & internal $v=2$ & $F_s$ support\\
+\midrule
+$7$ & $p\le10^7$ & $7^*,\,67,\,877$ & $(208121,35897)$ & $\varnothing$\\
+$5$ & internal: $p\le2.6\times10^6$ & $5^*$ & $(37,6),\,(93739,86322)$ & $\{37\}$\\
+\bottomrule
+\end{tabular}
+\caption{Zero and double-zero events.  For $s=7$ the internal set is complete
+for $p\le10^7$; for $s=5$ the internal scan reaches
+$p\le2.6\times10^6$.  The $F_5$ support is known to $10^7$.}
+\label{tab:zeros}
+\end{table}
+
+For $s=7$, Corollary~\ref{cor:pair} now determines the full zero set: the
+endpoint $M=p-1$ is a zero, the midpoint is never a zero ($F_7=0$), and all
+other zeros are paired, with the unique internal double zero
+$(208121,35897)$ contributing one pair of zeros.  In particular, the
+half-interval count $Z_7(p)$ is zero except for the primes in the table.
+
+\subsection{Exact \texorpdfstring{$W_7$}{W7}}
+
+Recall the decomposition
+\begin{equation}\label{eq:W}
+  W_7(p)=2+2Z_7(p)+F_7(p)+D_7(p)+N_7(p),
+\end{equation}
+where $D_7=v_p(H_{p-1}^{(7)})-2$ and $N_7$ is the total excess of the other
+zeros.  Table~\ref{tab:zeros} gives, for $p\ge11$,
+\[
+  F_7(p)=0,\qquad
+  D_7(p)=\mathbf 1_{p\in\{67,877\}},\qquad
+  N_7(p)=\mathbf 1_{p=208121}.
+\]
+Therefore
+\begin{equation}\label{eq:Wexact}
+  W_7(p)=2+2Z_7(p)+\mathbf 1_{p\in\{67,877\}}
+  +\mathbf 1_{p=208121}\qquad(p\ge11).
+\end{equation}
+For the small primes, direct computation gives $W_7(3)=W_7(5)=1$ and
+$W_7(7)=3$.
+
+\subsection{Weighted averages}
+
+For $K>1$ define the weighted window
+\[
+  I_K=(\sqrt K,K/2],\qquad
+  \overline W_7^w(K)
+  =\frac{\sum_{p\in I_K}p\log p\,W_7(p)}
+  {\sum_{p\in I_K}p\log p}.
+\]
+Using \eqref{eq:Wexact} and the census, we obtain the values in
+Table~\ref{tab:Wbar}.  The maximum in this range is $3.0103$ (at
+$K=2\times10^6$), well below the threshold $3.9$ used in \cite{Liu2026}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$K$ & $n$ & $\overline Z_7$ & $\overline F_7$ & $\overline D_7$
+& $\overline N_7$ & $\overline W_7^w$\\
+\midrule
+$10^6$ & 41,370 & 0.503296 & 0 & 0 & $2.04\times10^{-5}$ & 3.006612\\
+$2\times10^6$ & 78,275 & 0.505118 & 0 & 0 & $5.11\times10^{-6}$ & 3.010240\\
+$4\times10^6$ & 148,630 & 0.501522 & 0 & 0 & $1.27\times10^{-6}$ & 3.003044\\
+$5\times10^6$ & 182,741 & 0.498670 & 0 & 0 & $8.16\times10^{-7}$ & 2.997341\\
+$8\times10^6$ & 282,736 & 0.501165 & 0 & 0 & $3.19\times10^{-7}$ & 3.002330\\
+$10^7$ & 348,067 & 0.500367 & 0 & 0 & $2.04\times10^{-7}$ & 3.000733\\
+$1.2\times10^7$ & 412,364 & 0.500010 & 0 & 0 & $1.42\times10^{-7}$ & 3.000020\\
+$1.5\times10^7$ & 507,725 & 0.499562 & 0 & 0 & $9.06\times10^{-8}$ & 2.999125\\
+$2\times10^7$ & 663,972 & 0.500266 & 0 & 0 & $5.10\times10^{-8}$ & 3.000532\\
+\bottomrule
+\end{tabular}
+\caption{Weighted averages of the exact $W_7$ decomposition for
+$I_K=(\sqrt K,K/2]$, weights $p\log p$.  These are finite computations; they
+do not prove (W).}
+\label{tab:Wbar}
+\end{table}
+
+\subsection{The $s=5$ series}
+
+For comparison, the same census gives the following marginal statistics for
+$s=5$ over the $664{,}578$ odd primes $p\le10^7$:
+\[
+  \overline{Z_5}=0.501077,\qquad
+  \operatorname{Var}(Z_5)=0.500387,\qquad
+  \mathcal D_5(10^7):=\sum_{p\le10^7}(Z_5(p)-\tfrac12)=+716,
+\]
+and $F_5$ is supported exactly at $p=37$.  The cross-series correlation is
+$\operatorname{corr}(Z_5,Z_7)=-0.00134$ (standard error $0.00123$), consistent
+with independence.  These are numerical observations, not theorems.
+
+% ======================================================================
+\section{Discussion and open problems}
+% ======================================================================
+
+\paragraph{What is proved.}
+Theorem~\ref{thm:reflection} is an elementary identity; its $r=2$ case proves
+the zero-pairing formula \eqref{eq:Bs}, and its $r=3$ case shows that the
+clean endpoint-free reflection is blocked exactly by the irregular-pair
+condition $p\mid\num(B_{p-s-2})$.  The tower of Theorem~\ref{thm:tower} is a
+nested description of high valuations.  The integer form of
+Lemma~\ref{lem:integer} rewrites the pointwise bound (V) as a divisibility
+statement for explicit integers $N_M$.
+
+\paragraph{What is not proved.}
+The bound $v_p(H_M^{(s)})\le6$ for all $1\le M<p$ (the input (V) of
+\cite{Liu2026}) is not proved; the tower gives necessary conditions, not an
+upper bound.  The weighted bound (W) is not proved; Table~\ref{tab:Wbar} is
+finite numerical evidence.  The sparsity of fixed-offset irregular pairs
+$(p,p-s-2)$ is a classical open problem, and even the infinitude of
+Wolstenholme primes is open.  In particular, nothing in this paper proves
+that $\zeta(7)$ is irrational.
+
+\paragraph{Open questions.}
+\begin{enumerate}[label=(\arabic*)]
+\item Prove a counting bound for the tower levels $L_r$, or find a
+  structural reason for the observed suppression of high valuations.
+\item Determine whether the clean reflection at level $3$ can be repaired by
+  a different expansion, or whether the irregular-pair obstruction is
+  intrinsic.
+\item Extend the $s=5$ internal scan to $10^7$ and compare the double-zero
+  counts with the $s=7$ series.
+\item Relate the one-sided double-zero criterion to the joint distribution
+  of $Z_7$ and $Z_8$; this is the natural next step towards (V).
+\end{enumerate}
+
+% ======================================================================
+\section*{Data and reproducibility}
+% ======================================================================
+
+The computations are archived as follows (paths relative to the authors'
+workspace; hashes in the accompanying data manifest):
+\begin{itemize}
+\item $s=7$ scan to $2.6\times10^6$: \texttt{vscan13}, output
+  \texttt{v13\_s7\_*.csv/txt};
+\item $Z_7,Z_5$ census to $10^7$: \texttt{vscan\_z7}, outputs
+  \texttt{z7\_census.csv} and the segment files;
+\item internal double-zero scan to $10^7$ (s=7): \texttt{p2\_s7} files;
+\item $W_7$ weighted averages: \texttt{W\_full\_1e7\_wbar.json}.
+\end{itemize}
+The scanner sources, the summary data used for Tables~\ref{tab:zeros} and
+\ref{tab:Wbar}, and a verification script are available in the public
+repository
+\href{https://github.com/rlylz2007/zeta7-conditional-obstruction/tree/main/papers/reflection-census}{this repository}
+(\texttt{papers/reflection-census}).
+The full per-prime census is available from the author on request.
+
+% ======================================================================
+\appendix
+\section{A small-$M$ truncation lemma}
+
+The following elementary bound is used in the second-moment heuristic for
+(W); it is included here because it is independent of the census.
+
+\begin{lemma}\label{lem:trunc}
+Let $a\ge4$, $X\ge2$, and let
+$n_M(a)=\#\{p:2M<p\le a,\ p\mid N_M\}$, where
+$N_M=L_M^7H_M^{(7)}$ and $L_M=\lcm(1,\dots,M)$.  Then
+\[
+  \sum_{M\le X}n_M(a)
+  \le \sum_{M\le X}\frac{7\psi(M)+\log M}{\log(2M)}
+  =O\!\left(\frac{X^2}{\log X}\right),
+\]
+where $\psi(M)=\log L_M$.  In particular, for
+$X=X(a)=a^{1/2}/h(a)$ with $h(a)\to\infty$ and $X\ge2$,
+\[
+  \sum_{M\le X}n_M(a)=o(\pi(a)).
+\]
+\end{lemma}
+
+\begin{proof}
+If $p>2M$, then $p\nmid L_M$, so $p\mid H_M^{(7)}$ if and only if
+$p\mid N_M$.  Moreover
+$N_M=\sum_{j\le M}(L_M/j)^7\le M L_M^7$, hence
+\[
+  \log N_M\le\log M+7\psi(M).
+\]
+Every counted prime $p>2M$ contributes at least $\log(2M)$ to $\log N_M$, so
+\[
+  n_M(a)\le \frac{\log M+7\psi(M)}{\log(2M)}.
+\]
+To estimate the sum, split at $Y=\sqrt X$.  For $M\le Y$ the denominator is
+at least $\log 2$, while $\sum_{M\le Y}\psi(M)=O(Y^2)=O(X)$ by
+$\psi(M)\le1.04M$; for $Y<M\le X$ we have $\log(2M)\ge\frac12\log X$ and
+$\sum_{M\le X}\psi(M)=O(X^2)$, so this part is $O(X^2/\log X)$.
+The last assertion follows because $X^2/\log X=o(a/\log a)=o(\pi(a))$ when
+$X=a^{1/2}/h(a)$ and $h(a)\to\infty$.
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{Altuntas}
+\c{C}.~Altunta\c{s},
+\emph{On the $p$-adic valuation of generalized harmonic numbers},
+Bull.\ Korean Math.\ Soc.\ \textbf{60} (2023), no.~4, 933--955.
+\href{https://doi.org/10.4134/BKMS.b220399}{doi:10.4134/BKMS.b220399}.
+
+\bibitem{Boyd}
+D.~W.~Boyd,
+\emph{A $p$-adic study of the partial sums of the harmonic series},
+Experiment.\ Math.\ \textbf{3} (1994), no.~4, 287--302.
+
+\bibitem{EL}
+A.~Eswarathasan and E.~Levine,
+\emph{$p$-integral harmonic sums},
+Discrete Math.\ \textbf{91} (1991), no.~3, 249--257.
+
+\bibitem{Glaisher00}
+J.~W.~L.~Glaisher,
+\emph{On the residues of the sums of products of the first $p-1$ numbers,
+and their powers, to modulus $p^2$ or $p^3$},
+Quart.\ J.\ Math.\ \textbf{31} (1900), 321--353.
+
+\bibitem{Glaisher01}
+J.~W.~L.~Glaisher,
+\emph{On the residues of the sums of the inverse powers of numbers in
+arithmetical progression},
+Quart.\ J.\ Math.\ \textbf{32} (1901), 271--288.
+
+\bibitem{Gy}
+R.~Gy,
+\emph{Extended congruences for harmonic numbers},
+arXiv:1902.05258 (2019).
+\href{https://arxiv.org/abs/1902.05258}{arXiv:1902.05258}.
+
+\bibitem{Liu2026}
+Z.~Liu,
+\emph{A conditional obstruction to the Hankel--Gram approach to $\zeta(7)$},
+preprint v1.6 (2026), \href{https://github.com/rlylz2007/zeta7-conditional-obstruction}{GitHub repository}.
+
+\bibitem{Mestrovic}
+R.~Me\v{s}trovi\'c,
+\emph{Some Wolstenholme type congruences},
+Math.\ Appl.\ (Brno) \textbf{2} (2013), no.~1, 35--42.
+\href{https://doi.org/10.13164/MA.2013.04}{doi:10.13164/MA.2013.04}.
+
+\bibitem{Wolstenholme}
+J.~Wolstenholme,
+\emph{On certain properties of prime numbers},
+Quart.\ J.\ Math.\ \textbf{5} (1862), 35--39.
+
+\end{thebibliography}
+
+\end{document}

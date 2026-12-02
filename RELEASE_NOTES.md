@@ -20,3 +20,13 @@ This is the public reproducibility release accompanying the preprint:
 
 This release does **not** prove ζ(7) irrational. The no-go theorem is conditional on six explicitly stated inputs; the numerical data are evidence, not proofs of (V)/(W).
 
+
+
+## Second paper (2026-12-02)
+
+A second, independent preprint is included under `papers/reflection-census/`:
+*Reflection towers and the p-adic zero set of partial harmonic sums*, draft
+v0.1, 9 pages.  It contains an r-th reflection identity, zero-pairing/double-zero
+criteria, a valuation tower, and a complete s=7 double-zero census to 10^7 with
+the exact W7 decomposition.  It does not prove (V), (W), or ζ(7) irrationality.
+Its self-check is `python papers/reflection-census/verify_numbers.py` (14/14).

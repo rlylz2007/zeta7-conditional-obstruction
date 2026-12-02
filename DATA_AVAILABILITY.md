@@ -19,6 +19,10 @@ self-contained 14-check verification.
 | `data/z7_census.csv.gz` | Z7/Z5 half-interval zero census, p ≤ 2.6×10⁶ | 624 KB |
 | `data/t18r_deficit_highK.json`, `data/wsplit_2600_summary.json` | summary JSONs | 40 KB |
 
+The second paper's summary data are under `papers/reflection-census/data/`
+(W_full_1e7_wbar, q11_results, small_primes_W7) with their own SHA-256 sums;
+the full per-prime census is not stored in Git.
+
 All included data files have SHA-256 hashes in `data/SHA256SUMS.txt` and
 `verify/data/SHA256SUMS.txt` (generated on release).
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-02 — second paper draft
+- Added `papers/reflection-census/`:
+  *Reflection towers and the p-adic zero set of partial harmonic sums* (draft
+  v0.1, 9 pages), with summary data and `verify_numbers.py` (14 checks).
+- The paper is independent of the main conditional no-go paper; it proves
+  reflection/zero-pairing/tower identities and records a finite census to
+  `10^7`. It does not prove (V), (W), or ζ(7) irrationality.
+- CI now runs both the main ancillary check and the second-paper check.
+
 ## v1.6 (2026-11-11) — citation-only revision of v1.5
 - Added/corrected references for the classical endpoint congruence:
   Glaisher (1900/1901), Meštrović (2013), Gy (2019).

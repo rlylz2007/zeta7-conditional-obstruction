@@ -18,3 +18,5 @@ jobs:
           python-version: "3.12"
       - name: Self-contained verification (14 checks)
         run: python verify/verify_ancillary.py
+      - name: Second paper verification (14 checks)
+        run: python papers/reflection-census/verify_numbers.py
