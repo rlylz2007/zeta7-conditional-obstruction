@@ -18,7 +18,7 @@ of ζ(7).
    `r ≥ 1`,
    `H_{p−1−M}^{(s)} ≡ H_{p−1}^{(s)} + Σ_{j=0}^{r−1} C(s+j−1,j) p^j H_M^{(s+j)} mod p^r`.
 2. **Zero pairing and double-zero criterion.** Zeros of `H_M^{(s)}` mod p are
-   paired by `M ↦ p−1−M`; hence `B_s = 1 + F_s + 2Z_s`. If `p² | H_M^{(s)}`,
+   paired by `M ↦ p−1−M`; hence `$\mathcal B_s = 1 + F_s + 2Z_s$`. If `p² | H_M^{(s)}`,
    then its mirror is a double zero iff `p | H_M^{(s+1)}`; otherwise the
    mirror has valuation exactly 1.
 3. **Reflection tower.** The higher reflection levels give nested conditions
